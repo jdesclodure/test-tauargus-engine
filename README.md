@@ -1,5 +1,7 @@
 # test-tauargus-engine
 
+
+## Objectifs
 Recopie des objectifs du [document Codim sur la sortie de Tau-argus](https://codimd.dev.kube.insee.fr/PP4Z-lbPRaarHYYzQpKT-w?view#).
 
 Nous voulons tester tauargus-engine pour vérifier s’il peut remplacer tau-Argus.
@@ -13,3 +15,10 @@ Tester le maximum de cas d’usages d’ici fin décembre via rtauargus.native. 
 - tab_multi_manager()
 - formation de bout en bout
 - etc.
+
+## Installation de rtauargus.native sur LS3
+
+- Ouvrir un service Rstudio dans LS3 via Florp.
+- Uploader dans la work de Rstudio l'archive "N:\SIL\Confidentialite\Outillage informatique\Package R rtauargus.native\rtauargus.native_1.3.6-0.8.5_r4.5.3_linux-x86_64.tar.gz" 
+(en cas de lancement de LS3 via AUS, il faut copier cette archive sur votre serveur Z:).
+- Installer le package via Packages > Install > Install From Package Archive File (tar.gz).
