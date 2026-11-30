@@ -18,11 +18,22 @@ format:
 ---
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
-install.packages(
-  c("purrr", "dplyr", "tidyr", "data.table", "gdata",
-    "stringr", "rlang", "zoo", "sdcHierarchies",
-    "igraph", "lifecycle")
+packages <- c(
+  "purrr", "dplyr", "tidyr", "data.table", "gdata",
+  "stringr", "rlang", "zoo", "sdcHierarchies",
+  "igraph", "lifecycle"
 )
+
+# Identifier les packages absents
+packages_absents <- packages[!packages %in% installed.packages()[, "Package"]]
+
+# Installer uniquement les packages manquants
+if (length(packages_absents) > 0) {
+  install.packages(packages_absents)
+}
+
+# Charger les packages
+invisible(lapply(packages, library, character.only = TRUE))
 
 library(dplyr, warn.conflicts = FALSE, quietly = TRUE)
 library(rtauargus.native, warn.conflicts = FALSE, quietly = TRUE)
