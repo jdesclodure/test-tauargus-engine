@@ -88,7 +88,9 @@ T0 %>%
     class = 'cell-border stripe',
     rownames = FALSE,
     filter = "top",
-    options = list(lengthMenu = 20,
+    options = list(
+      pageLength = 20,
+      lengthMenu = c(10, 20, 50, 100),
                    initComplete = htmlwidgets::JS(
                      "function(settings, json) {",
                      "$('body').css({'font-family': 'Calibri'});",
@@ -138,7 +140,9 @@ T0_masq %>%
     class = 'cell-border stripe',
     rownames = FALSE,
     filter = "top",
-    options = list(lengthMenu = 20,
+    options = list(
+      pageLength = 20,
+      lengthMenu = c(10, 20, 50, 100),
                    initComplete = htmlwidgets::JS(
                      "function(settings, json) {",
                      "$('body').css({'font-family': 'Calibri'});",
@@ -211,7 +215,9 @@ if (isTRUE(all.equal(T0_masq_tauargus, T0_masq))) {
     class = 'cell-border stripe',
     rownames = FALSE,
     filter = "top",
-    options = list(lengthMenu = 20,
+    options = list(
+      pageLength = 20,
+      lengthMenu = c(10, 20, 50, 100),
                    initComplete = htmlwidgets::JS(
                      "function(settings, json) {",
                      "$('body').css({'font-family': 'Calibri'});",
@@ -234,7 +240,9 @@ T1 %>%
     class = 'cell-border stripe',
     rownames = FALSE,
     filter = "top",
-    options = list(lengthMenu = 20,
+    options = list(
+      pageLength = 20,
+      lengthMenu = c(10, 20, 50, 100),
                    initComplete = htmlwidgets::JS(
                      "function(settings, json) {",
                      "$('body').css({'font-family': 'Calibri'});",
@@ -282,7 +290,9 @@ T1_masq %>%
     class = 'cell-border stripe',
     rownames = FALSE,
     filter = "top",
-    options = list(lengthMenu = 20,
+    options = list(
+      pageLength = 20,
+      lengthMenu = c(10, 20, 50, 100),
                    initComplete = htmlwidgets::JS(
                      "function(settings, json) {",
                      "$('body').css({'font-family': 'Calibri'});",
@@ -356,7 +366,9 @@ if (isTRUE(all.equal(T1_masq_tauargus, T1_masq))) {
     class = 'cell-border stripe',
     rownames = FALSE,
     filter = "top",
-    options = list(lengthMenu = 20,
+    options = list(
+      pageLength = 20,
+      lengthMenu = c(10, 20, 50, 100),
                    initComplete = htmlwidgets::JS(
                      "function(settings, json) {",
                      "$('body').css({'font-family': 'Calibri'});",
@@ -382,7 +394,9 @@ T2 %>%
     class = 'cell-border stripe',
     rownames = FALSE,
     filter = "top",
-    options = list(lengthMenu = 20,
+    options = list(
+      pageLength = 20,
+      lengthMenu = c(10, 20, 50, 100),
                    initComplete = htmlwidgets::JS(
                      "function(settings, json) {",
                      "$('body').css({'font-family': 'Calibri'});",
@@ -432,7 +446,9 @@ T2_masq %>%
     class = 'cell-border stripe',
     rownames = FALSE,
     filter = "top",
-    options = list(lengthMenu = 20,
+    options = list(
+      pageLength = 20,
+      lengthMenu = c(10, 20, 50, 100),
                    initComplete = htmlwidgets::JS(
                      "function(settings, json) {",
                      "$('body').css({'font-family': 'Calibri'});",
@@ -505,7 +521,9 @@ if (isTRUE(all.equal(T2_masq_tauargus, T2_masq))) {
     class = 'cell-border stripe',
     rownames = FALSE,
     filter = "top",
-    options = list(lengthMenu = 20,
+    options = list(
+      pageLength = 20,
+      lengthMenu = c(10, 20, 50, 100),
                    initComplete = htmlwidgets::JS(
                      "function(settings, json) {",
                      "$('body').css({'font-family': 'Calibri'});",
@@ -530,7 +548,9 @@ T3 %>%
     class = 'cell-border stripe',
     rownames = FALSE,
     filter = "top",
-    options = list(lengthMenu = 20,
+    options = list(
+      pageLength = 20,
+      lengthMenu = c(10, 20, 50, 100),
                    initComplete = htmlwidgets::JS(
                      "function(settings, json) {",
                      "$('body').css({'font-family': 'Calibri'});",
@@ -604,7 +624,9 @@ T3_detect |> arrange(VALUE) %>%
     class = 'cell-border stripe',
     rownames = FALSE,
     filter = "top",
-    options = list(lengthMenu = 20,
+    options = list(
+      pageLength = 20,
+      lengthMenu = c(10, 20, 50, 100),
                    initComplete = htmlwidgets::JS(
                      "function(settings, json) {",
                      "$('body').css({'font-family': 'Calibri'});",
@@ -637,7 +659,9 @@ T0 %>%
     class = 'cell-border stripe',
     rownames = FALSE,
     filter = "top",
-    options = list(lengthMenu = 20,
+    options = list(
+      pageLength = 20,
+      lengthMenu = c(10, 20, 50, 100),
                    initComplete = htmlwidgets::JS(
                      "function(settings, json) {",
                      "$('body').css({'font-family': 'Calibri'});",
@@ -698,7 +722,9 @@ T1 %>%
     class = 'cell-border stripe',
     rownames = FALSE,
     filter = "top",
-    options = list(lengthMenu = 20,
+    options = list(
+      pageLength = 20,
+      lengthMenu = c(10, 20, 50, 100),
                    initComplete = htmlwidgets::JS(
                      "function(settings, json) {",
                      "$('body').css({'font-family': 'Calibri'});",
@@ -773,7 +799,9 @@ T4 %>%
     class = 'cell-border stripe',
     rownames = FALSE,
     filter = "top",
-    options = list(lengthMenu = 20,
+    options = list(
+      pageLength = 20,
+      lengthMenu = c(10, 20, 50, 100),
                    initComplete = htmlwidgets::JS(
                      "function(settings, json) {",
                      "$('body').css({'font-family': 'Calibri'});",
