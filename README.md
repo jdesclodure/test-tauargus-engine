@@ -26,5 +26,3 @@ Tester le maximum de cas d’usages d’ici fin décembre via rtauargus.native. 
 ## Fichiers de pose du secret
 
 Le dossier `tauargus_engine_files` contient les fichiers créés avec `rtauargus.native` et `tauargus-engine`.
-
-Le dossier `tauargus_files` contient les fichiers créés avec `rtauargus` et `Tau-argus`.
