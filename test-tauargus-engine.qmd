@@ -53,7 +53,7 @@ Nous voulons tester tauargus-engine pour vérifier s’il peut remplacer tau-Arg
 - les valeurs à 0 (fréquences non nulles) → ne fonctionne pas
 - hiérarchies → ne fonctionne pas
 - les différentes méthodes (surtout Modular)
-- la concordance des masques
+- la concordance des masques → légères différences pour le secret secondaire (parfois en faveur de tauargus qui pose moins de secret secondaire)
 - tab_multi_manager()
 - formation de bout en bout
 - etc.
@@ -534,10 +534,6 @@ if (isTRUE(all.equal(T2_masq_tauargus, T2_masq))) {
   )
 }
 ```
-::: {.callout-important title="Masques différents"}
-Pour ce tableau `tauargus` génère un tout petit peu plus de secret secondaire.
-:::
-
 
 ## Exemple 4 (bonus)
 
