@@ -21,7 +21,7 @@ format:
 packages <- c(
   "purrr", "dplyr", "tidyr", "data.table", "gdata",
   "stringr", "rlang", "zoo", "sdcHierarchies",
-  "igraph", "lifecycle","DT"
+  "igraph", "lifecycle","DT", "flextable"
 )
 
 # Identifier les packages absents
@@ -37,6 +37,8 @@ invisible(lapply(packages, library, character.only = TRUE))
 
 library(dplyr, warn.conflicts = FALSE, quietly = TRUE)
 library(rtauargus.native, warn.conflicts = FALSE, quietly = TRUE)
+
+flextable::set_flextable_defaults(big.mark = " ", decimal.mark = ",")
 
 ```
 
@@ -159,7 +161,12 @@ T0_masq %>%
   mutate(
     pc_n_cell = n_cell/sum(n_cell)*100,
     pc_val_cell = val_cell/sum(val_cell)*100
-  )
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
 ```
 
 **Résumé de la pose du secret (tauargus) :**
@@ -176,7 +183,12 @@ T0_masq_tauargus  %>%
   mutate(
     pc_n_cell = n_cell/sum(n_cell)*100,
     pc_val_cell = val_cell/sum(val_cell)*100
-  )
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
 ```
 
 
@@ -293,7 +305,12 @@ T1_masq  %>%
   mutate(
     pc_n_cell = n_cell/sum(n_cell)*100,
     pc_val_cell = val_cell/sum(val_cell)*100
-  )
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
 
 ```
 
@@ -311,7 +328,12 @@ T1_masq_tauargus  %>%
   mutate(
     pc_n_cell = n_cell/sum(n_cell)*100,
     pc_val_cell = val_cell/sum(val_cell)*100
-  )
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
 ```
 
 
@@ -433,7 +455,12 @@ T2_masq  %>%
   mutate(
     pc_n_cell = n_cell/sum(n_cell)*100,
     pc_val_cell = val_cell/sum(val_cell)*100
-  )
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
 ```
 
 **Résumé de la pose du secret (tauargus) :**
@@ -450,7 +477,12 @@ T2_masq_tauargus  %>%
   mutate(
     pc_n_cell = n_cell/sum(n_cell)*100,
     pc_val_cell = val_cell/sum(val_cell)*100
-  )
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
 ```
 
 
