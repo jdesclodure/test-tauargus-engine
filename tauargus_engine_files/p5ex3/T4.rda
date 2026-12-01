@@ -1,0 +1,27 @@
+   <SEPARATOR> ","
+   <SAFE> "s"
+   <UNSAFE> "u"
+   <PROTECT> "p"
+ACTIVITY
+  <RECODEABLE>
+  <TOTCODE> "Ensemble"
+  <HIERARCHICAL>
+  <HIERCODELIST> "Z:\confidentialite\divers\test-tauargus-engine\hrc\activity_unif.hrc"
+  <HIERLEADSTRING> "@"
+NUTS
+  <RECODEABLE>
+  <TOTCODE> "EST"
+  <HIERARCHICAL>
+  <HIERCODELIST> "Z:\confidentialite\divers\test-tauargus-engine\hrc\nuts23_est_unif.hrc"
+  <HIERLEADSTRING> "@"
+SIZE
+  <RECODEABLE>
+  <TOTCODE> "Ensemble"
+VALUE
+  <NUMERIC>
+  <DECIMALS> 4
+FREQ
+  <FREQUENCY>
+MAX
+  <MAXSCORE>
+  <DECIMALS> 4

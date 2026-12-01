@@ -69,7 +69,7 @@ load(file="data/data_pour_exo2.RData")
 
 ## Exemple 1
 
-Tableau :
+**Tableau :**
 
 ```{r}
 T0 <-
@@ -83,7 +83,7 @@ T0 <-
 T0
 ```
 
-Pose du secret :
+**Pose du secret :**
 
 ```{r}
 T0_detect <- T0 %>% 
@@ -97,7 +97,7 @@ T0_detect <- T0 %>%
 
 T0_masq <- tab_rtauargus(
   T0_detect,
-  dir_name = "tauargus_files/p3ex1",
+  dir_name = "tauargus_engine_files/p3ex1",
   files_name = "T0",
   explanatory_vars = c("ACTIVITY","SIZE"),
   secret_var = "is_secret_prim",
@@ -114,9 +114,12 @@ T0_masq <- tab_rtauargus(
       TRUE ~ Status,
     )
   )
+
+write.csv(T0_masq, "tauargus_engine_files/p3ex1/T0_masq.csv", row.names = FALSE)
+T0_masq
 ```
 
-Résumé de la pose du secret :
+**Résumé de la pose du secret :**
 
 ```{r}
 T0_masq %>% 
@@ -130,17 +133,53 @@ T0_masq %>%
     pc_val_cell = val_cell/sum(val_cell)*100
   )
 ```
-:::
+
+**Résumé de la pose du secret (tauargus) :**
+
+```{r}
+T0_masq_tauargus <- read.csv("tauargus_files/p3ex1/T0_masq.csv")
+
+T0_masq_tauargus  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  )
+```
+
+
+**Concordance des marques entre tauargus-engine et tauargus**
+
+```{r}
+if (isTRUE(all.equal(T0_masq_tauargus, T0_masq))) {
+  cat("Résultats totalement identiques.")
+} else {
+  cat("Résultats différents\nVoici les observations différentes :\n")
+  
+  bind_rows(
+    anti_join(T0_masq_tauargus, T0_masq, by = join_by(ACTIVITY, SIZE, Status)) |>
+      mutate(source = "tauargus"),
+    anti_join(T0_masq, T0_masq_tauargus, by = join_by(ACTIVITY, SIZE, Status)) |>
+      mutate(source = "tauargus-engine")
+  ) |>
+    arrange(ACTIVITY, SIZE, source)
+}
+```
+
 
 ## Exemple 2
 
-Tableau :
+**Tableau :**
 
 ```{r}
 T1
 ```
 
-Pose du secret :
+**Pose du secret :**
 
 ```{r}
 T1_detect <- T1 %>% 
@@ -153,7 +192,7 @@ T1_detect <- T1 %>%
 
 T1_masq <- tab_rtauargus(
   T1_detect,
-  dir_name = "tauargus_files/p3ex2",
+  dir_name = "tauargus_engine_files/p3ex2",
   files_name = "T1",
   explanatory_vars = c("ACT","SIZE"),
   secret_var = "is_secret_prim", # on peut aussi mettre directement is_secret_freq
@@ -170,10 +209,12 @@ T1_masq <- tab_rtauargus(
     )
   )
 
+write.csv(T1_masq, "tauargus_engine_files/p3ex2/T1_masq.csv", row.names = FALSE)
+
 T1_masq
 ```
 
-Résumé de la pose du secret :
+**Résumé de la pose du secret :**
 
 ```{r}
 T1_masq  %>% 
@@ -186,16 +227,58 @@ T1_masq  %>%
     pc_n_cell = n_cell/sum(n_cell)*100,
     pc_val_cell = val_cell/sum(val_cell)*100
   )
+
 ```
+
+**Résumé de la pose du secret (tauargus) :**
+
+```{r}
+T1_masq_tauargus <- read.csv("tauargus_files/p3ex2/T1_masq.csv")
+
+T1_masq_tauargus  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  )
+```
+
+
+**Concordance des marques entre tauargus-engine et tauargus**
+
+```{r}
+if (isTRUE(all.equal(T1_masq_tauargus, T1_masq))) {
+  cat("Résultats totalement identiques.")
+} else {
+  cat("Résultats différents\nVoici les observations différentes :\n")
+  
+  bind_rows(
+    anti_join(T1_masq_tauargus, T1_masq, by = join_by(ACT, SIZE, Status)) |>
+      mutate(source = "tauargus"),
+    anti_join(T1_masq, T1_masq_tauargus, by = join_by(ACT, SIZE, Status)) |>
+      mutate(source = "tauargus-engine")
+  ) |>
+    arrange(ACT, SIZE, source)
+}
+```
+
+::: {.callout-important title="Masques différents"}
+Pour ce tableau `tauargus-engine` génère un tout petit peu plus de secret secondaire.
+:::
+
 
 ## Exemple 3
 
-Tableau : 
+**Tableau :** 
 ```{r}
 T2
 ```
 
-Pose du secret :
+**Pose du secret :**
 
 ```{r}
 T2_detect <- T2 %>%
@@ -209,7 +292,7 @@ T2_detect <- T2 %>%
 
 T2_masq <- tab_rtauargus(
   T2_detect,
-  dir_name = "tauargus_files/p3ex3",
+  dir_name = "tauargus_engine_files/p3ex3",
   files_name = "T2",
   explanatory_vars = c("ACT","SIZE"),
   secret_var = "is_secret_prim",
@@ -226,10 +309,13 @@ T2_masq <- tab_rtauargus(
       TRUE ~ Status,
     )
   )
+
+write.csv(T2_masq, "tauargus_engine_files/p3ex3/T2_masq.csv", row.names = FALSE)
+
 T2_masq
 ```
 
-Résumé de la pose du secret :
+**Résumé de la pose du secret :**
 
 ```{r}
 T2_masq  %>% 
@@ -244,14 +330,54 @@ T2_masq  %>%
   )
 ```
 
+**Résumé de la pose du secret (tauargus) :**
+
+```{r}
+T2_masq_tauargus <- read.csv("tauargus_files/p3ex3/T2_masq.csv")
+
+T2_masq_tauargus  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  )
+```
+
+
+**Concordance des marques entre tauargus-engine et tauargus**
+
+```{r}
+if (isTRUE(all.equal(T2_masq_tauargus, T2_masq))) {
+  cat("Résultats totalement identiques.")
+} else {
+  cat("Résultats différents\nVoici les observations différentes :\n")
+  
+  bind_rows(
+    anti_join(T2_masq_tauargus, T2_masq, by = join_by(ACT, SIZE, Status)) |>
+      mutate(source = "tauargus"),
+    anti_join(T2_masq, T2_masq_tauargus, by = join_by(ACT, SIZE, Status)) |>
+      mutate(source = "tauargus-engine")
+  ) |>
+    arrange(ACT, SIZE, source)
+}
+```
+::: {.callout-important title="Masques différents"}
+Pour ce tableau `tauargus` génère un tout petit peu plus de secret secondaire.
+:::
+
+
 ## Exemple 4 (bonus)
 
-Tableau : 
+**Tableau :** 
 ```{r}
 T3
 ```
 
-Pose du secret :
+**Pose du secret :**
 
 ```{r}
 T3_detect <- T3 %>%
@@ -267,7 +393,7 @@ T3_masq <- tryCatch(
   {
     tab_rtauargus(
       T3_detect,
-      dir_name = "tauargus_files/p3ex4",
+      dir_name = "tauargus_engine_files/p3ex4",
       files_name = "T3",
       explanatory_vars = c("ACT", "SIZE", "CJ"),
       secret_var = "is_secret_prim",
@@ -291,6 +417,14 @@ T3_masq <- tryCatch(
   }
 )
 
+if (!is.null(T3_masq)) {
+  write.csv(
+    T3_masq,
+    "tauargus_engine_files/p3ex4/T3_masq.csv",
+    row.names = FALSE
+  )
+}
+
 ```
 Erreur : `Error: Tau-Argus native error: AHiTaS failed (code 7002: JJ-routines: error in LPSOLVER)`.
 
@@ -304,6 +438,7 @@ Tableau ordonné :
 T3_detect |> arrange(VALUE)
 ```
 
+
 # Protéger des tableaux hiérarchiques (partie 5 formation nationale)
 
 ```{r data, echo=FALSE, message=FALSE, warning=FALSE}
@@ -313,7 +448,7 @@ load(file="data/data_pour_exo4.RData")
 
 ## Exemple 1
 
-Tableau :
+**Tableau :**
 
 ```{r}
 T0 <- data.frame(
@@ -323,7 +458,7 @@ T0 <- data.frame(
 T0 
 ```
 
-Pose du secret :
+**Pose du secret :**
 
 ```{r}
 T0_detect <- T0 %>% 
@@ -335,7 +470,7 @@ T0_masq <- tryCatch(
   {
     tab_rtauargus(
       T0_detect,
-      dir_name = "tauargus_files/p5ex1",
+      dir_name = "tauargus_engine_files/p5ex1",
       files_name = "T0",
       explanatory_vars = "geo",
       hrc = c(geo = "hrc/pays_TA.hrc"),
@@ -351,18 +486,27 @@ T0_masq <- tryCatch(
     NULL
   }
 )
+
+if (!is.null(T0_masq)) {
+  write.csv(
+    T0_masq,
+    "tauargus_engine_files/p5ex1/T0_masq.csv",
+    row.names = FALSE
+  )
+}
+
 ```
 Erreur : `Error: Tau-Argus native error: AHiTaS failed (code 5006: HiTaS: no variables found)`.
 
 ## Exemple 2
 
-Tableau :
+**Tableau :**
 
 ```{r}
 T1
 ```
 
-Pose du secret :
+**Pose du secret :**
 
 ```{r}
 act_hrc_file <- write_hrc2(activity_corr_table, file_name = "hrc/activity.hrc")
@@ -380,7 +524,7 @@ T1_masq <- tryCatch(
   {
     tab_rtauargus(
       T1_detect,
-      dir_name = "tauargus_files/p5ex2",
+      dir_name = "tauargus_engine_files/p5ex2",
       files_name = "T1",
       explanatory_vars = c("ACT", "SIZE"),
       hrc = c(ACT = act_hrc_file),
@@ -404,19 +548,27 @@ T1_masq <- tryCatch(
     NULL
   }
 )
+
+if (!is.null(T1_masq)) {
+  write.csv(
+    T1_masq,
+    "tauargus_engine_files/p5ex2/T1_masq.csv",
+    row.names = FALSE
+  )
+}
 ```
 
 Erreur : `Error: Tau-Argus native error: AHiTaS failed (code 5009: Problem may be infeasible: lower- and upperbound both equal infinity)`.
 
 ## Exemple 3
 
-Tableau :
+**Tableau :**
 
 ```{r}
 T4
 ```
 
-Pose du secret :
+**Pose du secret :**
 
 ```{r}
 act_hrc_file <- write_hrc2(activity_corr_table, file_name = "hrc/activity.hrc")
@@ -438,7 +590,7 @@ T4_masq <- tryCatch(
   {
     tab_rtauargus(
       T4_detect,
-      dir_name = "tauargus_files/p5ex3",
+      dir_name = "tauargus_engine_files/p5ex3",
       files_name = "T4",
       explanatory_vars = c("ACTIVITY", "NUTS", "SIZE"),
       hrc = list(ACTIVITY = act_hrc_file, NUTS = nuts_hrc_file),
@@ -464,8 +616,19 @@ T4_masq <- tryCatch(
   }
 )
 
+if (!is.null(T4_masq)) {
+  write.csv(
+    T4_masq,
+    "tauargus_engine_files/p5ex3/T4_masq.csv",
+    row.names = FALSE
+  )
+}
+
 ```
 Erreur : `Error: Tau-Argus native error: AHiTaS failed (code 5009: Problem may be infeasible: lower- and upperbound both equal infinity)`.
 
 
+```{r}
+
+```
 

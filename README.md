@@ -11,7 +11,7 @@ Tester le maximum de cas d’usages d’ici fin décembre via rtauargus.native. 
 - les valeurs à 0 (fréquences non nulles) → ne fonctionne pas
 - hiérarchies → ne fonctionne pas
 - les différentes méthodes (surtout Modular)
-- la concordance des masques
+- la concordance des masques → légères différences pour le secret secondaire (parfois en faveur de `tauargus` ou de `tauargus-engine`)
 - tab_multi_manager()
 - formation de bout en bout
 - etc.
@@ -22,3 +22,9 @@ Tester le maximum de cas d’usages d’ici fin décembre via rtauargus.native. 
 - Uploader dans la work de Rstudio l'archive "N:\SIL\Confidentialite\Outillage informatique\Package R rtauargus.native\rtauargus.native_1.3.6-0.8.5_r4.5.3_linux-x86_64.tar.gz" 
 (en cas de lancement de LS3 via AUS, il faut copier cette archive sur votre serveur Z:).
 - Installer le package via Packages > Install > Install From Package Archive File (tar.gz).
+
+## Fichiers de pose du secret
+
+Le dossier `tauargus_engine_files` contient les fichiers créés avec `rtauargus.native` et `tauargus-engine`.
+
+Le dossier `tauargus_files` contient les fichiers créés avec `rtauargus` et `Tau-argus`.
