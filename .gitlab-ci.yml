@@ -27,7 +27,7 @@ pages:
 
     # Préparation des pages GitLab
     - mkdir -p public
-    - mv _output/* public/
+    - mv test-tauargus-engine.html public/index.html
 
   artifacts:
     paths:
