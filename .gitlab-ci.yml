@@ -1,0 +1,36 @@
+include:
+  - "_variables.yml"
+
+variables:
+  GIT_SSL_NO_VERIFY: "1"
+
+image: gitlab-registry.insee.fr/datascience/registry-qf/onyxia-rstudio:r4.5.1
+
+pages:
+  tags:
+    - docker
+
+  script:
+    # Installation de rtauargus.native
+    - >
+      Rscript -e 'install.packages(
+        "https://github.com/trygu/rtauargus.native/releases/download/r-v0.8.5/rtauargus.native_1.3.6-0.8.5_r4.5.3_linux-x86_64.tar.gz",
+        repos = NULL
+      )'
+
+    # Vérification de l'installation
+    - Rscript -e 'library(rtauargus.native); packageVersion("rtauargus.native")'
+
+    # Rendu Quarto
+    - quarto render test-tauargus-engine.qmd
+
+    # Préparation des pages GitLab
+    - mkdir -p public
+    - mv _output/* public/
+
+  artifacts:
+    paths:
+      - public
+
+  only:
+    - main
