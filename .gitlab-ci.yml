@@ -8,6 +8,10 @@ pages:
     - docker
 
   script:
+  
+    # Installation des dépendances
+    - Rscript -e 'install.packages(c(  "purrr", "dplyr", "tidyr", "data.table", "gdata", "stringr", "rlang", "zoo", "sdcHierarchies","igraph", "lifecycle"))'
+  
     # Installation de rtauargus.native
     - >
       Rscript -e 'install.packages(
