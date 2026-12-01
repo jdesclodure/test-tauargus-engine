@@ -63,7 +63,7 @@ La CLI (command lign interface) est uniquement disponible via pytauargus. Or pyt
 
 # Protéger des tableaux simples (partie 3 formation nationale)
 
-```{r data, echo=FALSE, message=FALSE, warning=FALSE}
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
 load(file="data/data_pour_exo2.RData")
 ```
 
@@ -441,7 +441,7 @@ T3_detect |> arrange(VALUE)
 
 # Protéger des tableaux hiérarchiques (partie 5 formation nationale)
 
-```{r data, echo=FALSE, message=FALSE, warning=FALSE}
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
 # Ce chargement écrase T0, T1 et T3
 load(file="data/data_pour_exo4.RData")
 ```
