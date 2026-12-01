@@ -211,7 +211,7 @@ T1_masq <- tab_rtauargus(
 
 write.csv(T1_masq, "tauargus_engine_files/p3ex2/T1_masq.csv", row.names = FALSE)
 
-T1_masq
+T1_masq |> head(20)
 ```
 
 **Résumé de la pose du secret :**
@@ -312,7 +312,7 @@ T2_masq <- tab_rtauargus(
 
 write.csv(T2_masq, "tauargus_engine_files/p3ex3/T2_masq.csv", row.names = FALSE)
 
-T2_masq
+T2_masq |> head(20)
 ```
 
 **Résumé de la pose du secret :**
@@ -503,7 +503,7 @@ Erreur : `Error: Tau-Argus native error: AHiTaS failed (code 5006: HiTaS: no var
 **Tableau :**
 
 ```{r}
-T1
+T1 |> head(20)
 ```
 
 **Pose du secret :**
@@ -565,7 +565,7 @@ Erreur : `Error: Tau-Argus native error: AHiTaS failed (code 5009: Problem may b
 **Tableau :**
 
 ```{r}
-T4
+T4 |> head(20)
 ```
 
 **Pose du secret :**
