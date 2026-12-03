@@ -15,7 +15,7 @@ pages:
     # Installation de rtauargus.native
     - >
       Rscript -e 'install.packages(
-        "https://github.com/trygu/rtauargus.native/releases/download/r-v0.8.5/rtauargus.native_1.3.6-0.8.5_r4.5.3_linux-x86_64.tar.gz",
+        "https://github.com/trygu/rtauargus.native/releases/download/r-v0.8.6/rtauargus.native_1.3.6-0.8.6_r4.5.3_linux-x86_64.tar.gz",
         repos = NULL
       )'
 
