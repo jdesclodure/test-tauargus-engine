@@ -1149,18 +1149,18 @@ T4_masq_tauargus  %>%
 **Concordance des marques entre tauargus-engine et tauargus**
 
 ```{r}
-if (isTRUE(all.equal(T3_masq_tauargus, T3_masq))) {
+if (isTRUE(all.equal(T4_masq_tauargus, T4_masq))) {
 cat("Résultats totalement identiques.")
 } else {
 cat("Résultats différents\nVoici les observations différentes :\n")
 
 bind_rows(
-  anti_join(T3_masq_tauargus, T3_masq, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+  anti_join(T4_masq_tauargus, T4_masq, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
     mutate(source = "tauargus"),
-  anti_join(T3_masq, T3_masq_tauargus, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+  anti_join(T4_masq, T4_masq_tauargus, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
     mutate(source = "tauargus-engine")
 ) |>
-  arrange(ACT, SIZE, source) %>%
+  arrange(ACTIVITY, NUTS, SIZE, source) %>%
   DT::datatable(
     class = 'cell-border stripe',
     rownames = FALSE,
