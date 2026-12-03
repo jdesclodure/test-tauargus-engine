@@ -50,10 +50,10 @@ Recopie des objectifs du [document Codim sur la sortie de Tau-argus](https://cod
 Nous voulons tester tauargus-engine pour vérifier s’il peut remplacer tau-Argus. Tester le maximum de cas d’usages d’ici fin décembre via rtauargus.native. À tester (en cas d’erreur, relancer l’exemple en ligne de commande pour s’assurer que l’erreur vient de tauargus-engine et non de rtauargus.native) :
 
 - intervalles de protection
-- les valeurs à 0 (fréquences non nulles) → ne fonctionne pas
-- hiérarchies → ne fonctionne pas
+- les valeurs à 0 (fréquences non nulles) ~~→ ne fonctionne pas~~ → fonctionne avec la nouvelle version de tauargus-engine
+- hiérarchies ~~→ ne fonctionne pas~~ → fonctionne avec la nouvelle version de tauargus-engine
 - les différentes méthodes (surtout Modular)
-- la concordance des masques → légères différences pour le secret secondaire (parfois en faveur de tauargus qui pose moins de secret secondaire)
+- la concordance des masques → légères différences pour le secret secondaire (parfois en faveur de tauargus ou de tauargus-engine)
 - tab_multi_manager()
 - formation de bout en bout
 - etc.
@@ -195,7 +195,6 @@ T0_masq_tauargus  %>%
   flextable::colformat_num(big.mark = " ", decimal.mark = ",")
 ```
 
-
 **Concordance des marques entre tauargus-engine et tauargus**
 
 ```{r}
@@ -228,7 +227,6 @@ if (isTRUE(all.equal(T0_masq_tauargus, T0_masq))) {
   )
 }
 ```
-
 
 ## Exemple 2
 
@@ -346,7 +344,6 @@ T1_masq_tauargus  %>%
   flextable::colformat_num(big.mark = " ", decimal.mark = ",")
 ```
 
-
 **Concordance des marques entre tauargus-engine et tauargus**
 
 ```{r}
@@ -384,10 +381,10 @@ if (isTRUE(all.equal(T1_masq_tauargus, T1_masq))) {
 Pour ce tableau `tauargus-engine` génère un tout petit peu plus de secret secondaire.
 :::
 
-
 ## Exemple 3
 
-**Tableau :** 
+**Tableau :**
+
 ```{r}
 T2 %>%
   DT::datatable(
@@ -501,7 +498,6 @@ T2_masq_tauargus  %>%
   flextable::colformat_num(big.mark = " ", decimal.mark = ",")
 ```
 
-
 **Concordance des marques entre tauargus-engine et tauargus**
 
 ```{r}
@@ -537,7 +533,16 @@ if (isTRUE(all.equal(T2_masq_tauargus, T2_masq))) {
 
 ## Exemple 4 (bonus)
 
-**Tableau :** 
+::: {.callout-tip title="Erreur avec l'ancienne version de tauargus-engine"}
+**Bug corrigé à la suite du courriel envoyé à Trygve**
+
+Erreur : `Error: Tau-Argus native error: AHiTaS failed (code 7002: JJ-routines: error in LPSOLVER)`.
+
+L'erreur semble liée à la présence d'une valeur en volume égale à 0 avec un effectif égal à 1 (secret primaire de fréquence).
+:::
+
+**Tableau :**
+
 ```{r}
 T3 %>%
   DT::datatable(
@@ -606,16 +611,64 @@ if (!is.null(T3_masq)) {
 }
 
 ```
-Erreur : `Error: Tau-Argus native error: AHiTaS failed (code 7002: JJ-routines: error in LPSOLVER)`.
 
-::: {.callout-important title="Présence de 0"}
-L'erreur semble liée à la présence d'une valeur en volume égale à 0 avec un effectif égal à 1 (secret primaire de fréquence).
-:::
-
-Tableau ordonné :
+**Résumé de la pose du secret :**
 
 ```{r}
-T3_detect |> arrange(VALUE) %>%
+T3_masq  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Résumé de la pose du secret (tauargus) :**
+
+```{r}
+T3_masq_tauargus <- read.csv("tauargus_files/p3ex4/T3_masq.csv")
+
+T3_masq_tauargus  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Concordance des marques entre tauargus-engine et tauargus**
+
+```{r}
+if (isTRUE(all.equal(T3_masq_tauargus, T3_masq))) {
+cat("Résultats totalement identiques.")
+} else {
+cat("Résultats différents\nVoici les observations différentes :\n")
+
+bind_rows(
+  anti_join(T3_masq_tauargus, T3_masq, by = join_by(ACT, SIZE, Status)) |>
+    mutate(source = "tauargus"),
+  anti_join(T3_masq, T3_masq_tauargus, by = join_by(ACT, SIZE, Status)) |>
+    mutate(source = "tauargus-engine")
+) |>
+  arrange(ACT, SIZE, source) %>%
   DT::datatable(
     class = 'cell-border stripe',
     rownames = FALSE,
@@ -623,15 +676,20 @@ T3_detect |> arrange(VALUE) %>%
     options = list(
       pageLength = 15,
       lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
+      initComplete = htmlwidgets::JS(
+        "function(settings, json) {",
+        "$('body').css({'font-family': 'Calibri'});",
+        "}"
+      ),
+      dom = 'tp'
     )
   )
+}
 ```
+
+::: {.callout-important title="Masques différents"}
+Pour ce tableau `tauargus-engine` génère un tout petit peu plus de secret secondaire.
+:::
 
 
 # Protéger des tableaux hiérarchiques (partie 5 formation nationale)
@@ -642,6 +700,13 @@ load(file="data/data_pour_exo4.RData")
 ```
 
 ## Exemple 1
+
+::: {.callout-tip title="Erreur avec l'ancienne version de tauargus-engine"}
+**Bug corrigé à la suite du courriel envoyé à Trygve**
+
+Erreur : `Error: Tau-Argus native error: AHiTaS failed (code 5006: HiTaS: no variables found)`.
+
+:::
 
 **Tableau :**
 
@@ -689,6 +754,12 @@ T0_masq <- tryCatch(
       suppress = "MOD(1,5,1,0,0)",
       totcode = c(geo = "Pays"),
       verbose = FALSE
+    ) %>% 
+    mutate(
+      statut_final = case_when(
+        is_secret_freq ~ "A",
+        TRUE ~ Status,
+      )
     )
   },
   error = function(e) {
@@ -706,9 +777,98 @@ if (!is.null(T0_masq)) {
 }
 
 ```
-Erreur : `Error: Tau-Argus native error: AHiTaS failed (code 5006: HiTaS: no variables found)`.
+
+
+
+
+**Résumé de la pose du secret :**
+
+```{r}
+T0_masq %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(freq)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Résumé de la pose du secret (tauargus) :**
+
+```{r}
+T0_masq_tauargus <- read.csv("tauargus_files/p5ex1/T0_masq.csv") %>% 
+    mutate(
+      statut_final = case_when(
+        is_secret_freq ~ "A",
+        TRUE ~ Status,
+      )
+    )
+
+T0_masq_tauargus  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(freq)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Concordance des marques entre tauargus-engine et tauargus**
+
+```{r}
+if (isTRUE(all.equal(T0_masq_tauargus, T0_masq))) {
+  cat("Résultats totalement identiques.")
+} else {
+  cat("Résultats différents\nVoici les observations différentes :\n")
+  
+  bind_rows(
+    anti_join(T0_masq_tauargus, T0_masq, by = join_by(geo, Status)) |>
+      mutate(source = "tauargus"),
+    anti_join(T0_masq, T0_masq_tauargus, by = join_by(geo, Status)) |>
+      mutate(source = "tauargus-engine")
+  ) |>
+    arrange(ACTIVITY, SIZE, source) %>%
+  DT::datatable(
+    class = 'cell-border stripe',
+    rownames = FALSE,
+    filter = "top",
+    options = list(
+      pageLength = 15,
+      lengthMenu = c(15, 20, 50, 100),
+                   initComplete = htmlwidgets::JS(
+                     "function(settings, json) {",
+                     "$('body').css({'font-family': 'Calibri'});",
+                     "}"
+                   ),
+              dom = 'tp'
+    )
+  )
+}
+```
+
 
 ## Exemple 2
+
+::: {.callout-tip title="Erreur avec l'ancienne version de tauargus-engine"}
+**Bug corrigé à la suite du courriel envoyé à Trygve**
+
+Erreur : `Error: Tau-Argus native error: AHiTaS failed (code 5009: Problem may be infeasible: lower- and upperbound both equal infinity)`.
+
+:::
 
 **Tableau :**
 
@@ -783,7 +943,85 @@ if (!is.null(T1_masq)) {
 }
 ```
 
-Erreur : `Error: Tau-Argus native error: AHiTaS failed (code 5009: Problem may be infeasible: lower- and upperbound both equal infinity)`.
+**Résumé de la pose du secret :**
+
+```{r}
+T1_masq  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+
+```
+
+**Résumé de la pose du secret (tauargus) :**
+
+```{r}
+T1_masq_tauargus <- read.csv("tauargus_files/p5ex2/T1_masq.csv")
+
+T1_masq_tauargus  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Concordance des marques entre tauargus-engine et tauargus**
+
+```{r}
+if (isTRUE(all.equal(T1_masq_tauargus, T1_masq))) {
+  cat("Résultats totalement identiques.")
+} else {
+  cat("Résultats différents\nVoici les observations différentes :\n")
+  
+  bind_rows(
+    anti_join(T1_masq_tauargus, T1_masq, by = join_by(ACT, SIZE, Status)) |>
+      mutate(source = "tauargus"),
+    anti_join(T1_masq, T1_masq_tauargus, by = join_by(ACT, SIZE, Status)) |>
+      mutate(source = "tauargus-engine")
+  ) |>
+    arrange(ACT, SIZE, source) %>%
+  DT::datatable(
+    class = 'cell-border stripe',
+    rownames = FALSE,
+    filter = "top",
+    options = list(
+      pageLength = 15,
+      lengthMenu = c(15, 20, 50, 100),
+                   initComplete = htmlwidgets::JS(
+                     "function(settings, json) {",
+                     "$('body').css({'font-family': 'Calibri'});",
+                     "}"
+                   ),
+              dom = 'tp'
+    )
+  )
+}
+```
+
+::: {.callout-important title="Masques différents"}
+Pour ce tableau `tauargus-engine` génère un tout petit peu plus de secret secondaire.
+:::
 
 ## Exemple 3
 
@@ -865,10 +1103,83 @@ if (!is.null(T4_masq)) {
 }
 
 ```
-Erreur : `Error: Tau-Argus native error: AHiTaS failed (code 5009: Problem may be infeasible: lower- and upperbound both equal infinity)`.
 
+**Résumé de la pose du secret :**
 
 ```{r}
-
+T4_masq  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
 ```
 
+**Résumé de la pose du secret (tauargus) :**
+
+```{r}
+T4_masq_tauargus <- read.csv("tauargus_files/p5ex3/T4_masq.csv")
+
+T4_masq_tauargus  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Concordance des marques entre tauargus-engine et tauargus**
+
+```{r}
+if (isTRUE(all.equal(T3_masq_tauargus, T3_masq))) {
+cat("Résultats totalement identiques.")
+} else {
+cat("Résultats différents\nVoici les observations différentes :\n")
+
+bind_rows(
+  anti_join(T3_masq_tauargus, T3_masq, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+    mutate(source = "tauargus"),
+  anti_join(T3_masq, T3_masq_tauargus, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+    mutate(source = "tauargus-engine")
+) |>
+  arrange(ACT, SIZE, source) %>%
+  DT::datatable(
+    class = 'cell-border stripe',
+    rownames = FALSE,
+    filter = "top",
+    options = list(
+      pageLength = 15,
+      lengthMenu = c(15, 20, 50, 100),
+      initComplete = htmlwidgets::JS(
+        "function(settings, json) {",
+        "$('body').css({'font-family': 'Calibri'});",
+        "}"
+      ),
+      dom = 'tp'
+    )
+  )
+}
+```
+
+
+::: {.callout-important title="Masques différents"}
+Pour ce tableau `tauargus` génère un tout petit peu plus de secret secondaire.
+:::
