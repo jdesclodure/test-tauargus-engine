@@ -1,0 +1,38 @@
+04-déc.-2026 16:04:29 : Start of batch procedure; file: Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\sex_pol.arb
+04-déc.-2026 16:04:29 : <OPENTABLEDATA> "Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\sex_pol.tab"
+04-déc.-2026 16:04:29 : <OPENMETADATA> "Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\sex_pol.rda"
+04-déc.-2026 16:04:29 : <SPECIFYTABLE> "SEXE""POLL"|"VALUE"||
+04-déc.-2026 16:04:29 : <SAFETYRULE> MAN(0)
+04-déc.-2026 16:04:29 : <READTABLE> 1
+04-déc.-2026 16:04:29 : Tables have been read
+04-déc.-2026 16:04:29 : <APRIORI> "Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\sex_pol.hst",1,",",0,0
+04-déc.-2026 16:04:29 : Apriory file: Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\sex_pol.hst has been applied
+                       to table: SEXE x POLL | VALUE
+04-déc.-2026 16:04:29 : Apriori file Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\sex_pol.hst has been read
+04-déc.-2026 16:04:29 : <SUPPRESS> MOD(1,300,1,0,0)
+04-déc.-2026 16:04:29 : Start of the modular protection for table SEXE x POLL | VALUE
+04-déc.-2026 16:04:29 : End of modular protection. Time used 0 seconds
+                       Number of suppressions: 2
+04-déc.-2026 16:04:29 : <WRITETABLE> (1,4,,"Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\sex_pol.csv")
+04-déc.-2026 16:04:30 : Table: SEXE x POLL | VALUE has been written
+                       Output file name: Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\sex_pol.csv
+04-déc.-2026 16:04:30 : End of TauArgus run
+04-déc.-2026 16:40:51 : Start of batch procedure; file: Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\sex_pol.arb
+04-déc.-2026 16:40:51 : <OPENTABLEDATA> "Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\sex_pol.tab"
+04-déc.-2026 16:40:51 : <OPENMETADATA> "Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\sex_pol.rda"
+04-déc.-2026 16:40:51 : <SPECIFYTABLE> "SEXE""POLL"|"VALUE"||
+04-déc.-2026 16:40:52 : <SAFETYRULE> MAN(0)
+04-déc.-2026 16:40:52 : <READTABLE> 1
+04-déc.-2026 16:40:52 : Tables have been read
+04-déc.-2026 16:40:52 : <APRIORI> "Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\sex_pol.hst",1,",",0,0
+04-déc.-2026 16:40:52 : Apriory file: Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\sex_pol.hst has been applied
+                       to table: SEXE x POLL | VALUE
+04-déc.-2026 16:40:52 : Apriori file Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\sex_pol.hst has been read
+04-déc.-2026 16:40:52 : <SUPPRESS> MOD(1,300,1,0,0)
+04-déc.-2026 16:40:52 : Start of the modular protection for table SEXE x POLL | VALUE
+04-déc.-2026 16:40:53 : End of modular protection. Time used 0 seconds
+                       Number of suppressions: 2
+04-déc.-2026 16:40:53 : <WRITETABLE> (1,4,,"Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\sex_pol.csv")
+04-déc.-2026 16:40:53 : Table: SEXE x POLL | VALUE has been written
+                       Output file name: Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\sex_pol.csv
+04-déc.-2026 16:40:53 : End of TauArgus run

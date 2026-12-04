@@ -21,7 +21,7 @@ format:
 packages <- c(
   "purrr", "dplyr", "tidyr", "data.table", "gdata",
   "stringr", "rlang", "zoo", "sdcHierarchies",
-  "igraph", "lifecycle","DT", "flextable"
+  "igraph", "lifecycle","DT", "flextable","purrr"
 )
 
 # Identifier les packages absents
@@ -201,7 +201,7 @@ T0_masq_tauargus  %>%
 if (isTRUE(all.equal(T0_masq_tauargus, T0_masq))) {
   cat("Résultats totalement identiques.")
 } else {
-  cat("Résultats différents\nVoici les observations différentes :\n")
+  cat("Résultats différents.\nVoici les observations différentes :\n")
   
   bind_rows(
     anti_join(T0_masq_tauargus, T0_masq, by = join_by(ACTIVITY, SIZE, Status)) |>
@@ -350,7 +350,7 @@ T1_masq_tauargus  %>%
 if (isTRUE(all.equal(T1_masq_tauargus, T1_masq))) {
   cat("Résultats totalement identiques.")
 } else {
-  cat("Résultats différents\nVoici les observations différentes :\n")
+  cat("Résultats différents.\nVoici les observations différentes :\n")
   
   bind_rows(
     anti_join(T1_masq_tauargus, T1_masq, by = join_by(ACT, SIZE, Status)) |>
@@ -504,7 +504,7 @@ T2_masq_tauargus  %>%
 if (isTRUE(all.equal(T2_masq_tauargus, T2_masq))) {
   cat("Résultats totalement identiques.")
 } else {
-  cat("Résultats différents\nVoici les observations différentes :\n")
+  cat("Résultats différents.\nVoici les observations différentes :\n")
   
   bind_rows(
     anti_join(T2_masq_tauargus, T2_masq, by = join_by(ACT, SIZE, Status)) |>
@@ -660,7 +660,7 @@ T3_masq_tauargus  %>%
 if (isTRUE(all.equal(T3_masq_tauargus, T3_masq))) {
 cat("Résultats totalement identiques.")
 } else {
-cat("Résultats différents\nVoici les observations différentes :\n")
+cat("Résultats différents.\nVoici les observations différentes :\n")
 
 bind_rows(
   anti_join(T3_masq_tauargus, T3_masq, by = join_by(ACT, SIZE, Status)) |>
@@ -695,7 +695,6 @@ Pour ce tableau `tauargus-engine` génère un tout petit peu plus de secret seco
 # Protéger des tableaux hiérarchiques (partie 5 formation nationale)
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
-# Ce chargement écrase T0, T1 et T3
 load(file="data/data_pour_exo4.RData")
 ```
 
@@ -833,7 +832,7 @@ T0_masq_tauargus  %>%
 if (isTRUE(all.equal(T0_masq_tauargus, T0_masq))) {
   cat("Résultats totalement identiques.")
 } else {
-  cat("Résultats différents\nVoici les observations différentes :\n")
+  cat("Résultats différents.\nVoici les observations différentes :\n")
   
   bind_rows(
     anti_join(T0_masq_tauargus, T0_masq, by = join_by(geo, Status)) |>
@@ -992,7 +991,7 @@ T1_masq_tauargus  %>%
 if (isTRUE(all.equal(T1_masq_tauargus, T1_masq))) {
   cat("Résultats totalement identiques.")
 } else {
-  cat("Résultats différents\nVoici les observations différentes :\n")
+  cat("Résultats différents.\nVoici les observations différentes :\n")
   
   bind_rows(
     anti_join(T1_masq_tauargus, T1_masq, by = join_by(ACT, SIZE, Status)) |>
@@ -1152,7 +1151,7 @@ T4_masq_tauargus  %>%
 if (isTRUE(all.equal(T4_masq_tauargus, T4_masq))) {
 cat("Résultats totalement identiques.")
 } else {
-cat("Résultats différents\nVoici les observations différentes :\n")
+cat("Résultats différents.\nVoici les observations différentes :\n")
 
 bind_rows(
   anti_join(T4_masq_tauargus, T4_masq, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
@@ -1183,3 +1182,732 @@ bind_rows(
 ::: {.callout-important title="Masques différents"}
 Pour ce tableau `tauargus` génère un tout petit peu plus de secret secondaire.
 :::
+
+# Protéger des tableaux liés (partie 6 formation nationale)
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+load(file="data/data_pour_exo5.RData")
+```
+
+
+## Exemple 1
+
+**Tableaux :**
+
+`T0_1`: le sexe de son/sa dirigeant(e) et la région d'implantation
+
+
+```{r}
+T0_1 %>% 
+  select(-VALUE) %>%
+  tidyr::pivot_wider(names_from = SEXE, values_from = FREQ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+`T0_2`: le sexe de son/sa dirigeant(e) et le caractère polluant ou nom de l'activité de l'entreprise
+
+
+```{r}
+T0_2 %>% 
+  select(-VALUE) %>%
+  tidyr::pivot_wider(names_from = POLL, values_from = FREQ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+`T0_3`: le caractère polluant ou nom de l'activité de l'entreprise et la région d'implantation
+
+```{r}
+T0_3 %>%
+  select(-VALUE) %>%
+  tidyr::pivot_wider(names_from = POLL, values_from = FREQ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+
+**Pose du secret :**
+
+```{r}
+
+liste_tabs_exemple <- list(
+  sex_reg = T0_1,
+  sex_pol = T0_2, 
+  pol_reg = T0_3
+)
+
+liste_vars_exemple <- list(
+  sex_reg = c("SEXE","REGION"),
+  sex_pol = c("SEXE","POLL"),
+  pol_reg = c("POLL","REGION")
+)
+
+liste_vars_exemple <- purrr::map(
+  liste_tabs_exemple,
+  function(tab) names(tab)[1:2]
+)
+
+liste_tabs_exemple <- purrr::map(
+  liste_tabs_exemple,
+  function(tab){
+    tab %>% 
+      mutate(
+        is_secret_freq = FREQ > 0 & FREQ < 11
+      )
+  }
+)
+
+T0_masq <- tryCatch(
+  {
+    tab_multi_manager(
+      list_tables = liste_tabs_exemple,
+      list_explanatory_vars = liste_vars_exemple,
+      dir_name = "tauargus_engine_files/p6ex1/",
+      totcode = "TOT",
+      value = "VALUE",
+      freq = "FREQ",
+      secret_var = "is_secret_freq",
+      suppress = "MOD(1,300,1,0,0)"
+    ) %>% 
+    purrr::map(
+      function(tab){
+        tab %>% 
+          rename_with(~"is_secret_final", last_col()) %>% 
+          mutate(
+            statut_final = case_when(
+              is_secret_freq ~ "A",
+              is_secret_final ~ "D",
+              TRUE ~ "V"
+            )
+          )
+      }
+    )
+  },
+  error = function(e) {
+    message("Erreur lors de l'exécution de T0_masq : ", conditionMessage(e))
+    NULL
+  }
+)
+
+if (!is.null(T0_masq)) {
+  saveRDS(T0_masq, "tauargus_engine_files/p6ex1/T0_masq.rds")
+}
+
+```
+
+
+
+
+**Résumé de la pose du secret :**
+
+```{r}
+T0_masq %>% 
+  purrr::imap_dfr(
+    function(tab, nom){
+      tab %>% 
+        count(statut_final) %>% 
+        mutate(
+          part = n/sum(n)*100,
+          table = nom
+        ) %>% 
+        relocate(table)
+    }
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Résumé de la pose du secret (tauargus) :**
+
+```{r}
+T0_masq_tauargus <- readRDS("tauargus_files/p6ex1/T0_masq.rds")
+
+T0_masq_tauargus %>% 
+  purrr::imap_dfr(
+    function(tab, nom){
+      tab %>% 
+        count(statut_final) %>% 
+        mutate(
+          part = n/sum(n)*100,
+          table = nom
+        ) %>% 
+        relocate(table)
+    }
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Concordance des marques entre tauargus-engine et tauargus**
+
+```{r}
+if (setequal(T0_masq, T0_masq_tauargus)) {
+  cat("Résultats totalement identiques.")
+} else {
+  cat("Résultats différents.\nVoici les observations différentes :\n")
+}
+```
+
+
+## Exemple 2
+
+**Tableaux :**
+
+::: panel-tabset
+
+### turnover_act_size
+```{r}
+data(activity_corr_table)
+data(nuts23_fr_corr_table)
+
+turnover_act_size %>%
+  DT::datatable(
+    class = 'cell-border stripe',
+    rownames = FALSE,
+    filter = "top",
+    options = list(
+      pageLength = 15,
+      lengthMenu = c(15, 20, 50, 100),
+                   initComplete = htmlwidgets::JS(
+                     "function(settings, json) {",
+                     "$('body').css({'font-family': 'Calibri'});",
+                     "}"
+                   ),
+              dom = 'tp'
+    )
+  )
+```
+
+### turnover_act_cj
+
+```{r}
+turnover_act_cj %>%
+  DT::datatable(
+    class = 'cell-border stripe',
+    rownames = FALSE,
+    filter = "top",
+    options = list(
+      pageLength = 15,
+      lengthMenu = c(15, 20, 50, 100),
+                   initComplete = htmlwidgets::JS(
+                     "function(settings, json) {",
+                     "$('body').css({'font-family': 'Calibri'});",
+                     "}"
+                   ),
+              dom = 'tp'
+    )
+  )
+```
+
+### turnover_nuts_size
+```{r}
+turnover_nuts_size %>%
+  DT::datatable(
+    class = 'cell-border stripe',
+    rownames = FALSE,
+    filter = "top",
+    options = list(
+      pageLength = 15,
+      lengthMenu = c(15, 20, 50, 100),
+                   initComplete = htmlwidgets::JS(
+                     "function(settings, json) {",
+                     "$('body').css({'font-family': 'Calibri'});",
+                     "}"
+                   ),
+              dom = 'tp'
+    )
+  )
+```
+
+### turnover_nuts_cj
+```{r}
+turnover_nuts_cj %>%
+  DT::datatable(
+    class = 'cell-border stripe',
+    rownames = FALSE,
+    filter = "top",
+    options = list(
+      pageLength = 15,
+      lengthMenu = c(15, 20, 50, 100),
+                   initComplete = htmlwidgets::JS(
+                     "function(settings, json) {",
+                     "$('body').css({'font-family': 'Calibri'});",
+                     "}"
+                   ),
+              dom = 'tp'
+    )
+  )
+```
+:::
+
+**Pose du secret :**
+
+```{r}
+act_hrc_file <- write_hrc2(activity_corr_table, file_name = "hrc/activity.hrc")
+
+nuts_hrc_file <- nuts23_fr_corr_table %>% 
+  write_hrc2(file_name = "hrc/nuts23.hrc")
+
+liste_4tabs <- list(
+  act_size = turnover_act_size,
+  act_cj = turnover_act_cj,
+  nuts_size = turnover_nuts_size,
+  nuts_cj = turnover_nuts_cj
+)
+
+liste_vars_4tabs <- purrr::map(
+  liste_4tabs,
+  function(data) colnames(data)[1:2]
+)
+
+liste_4tabs <- liste_4tabs %>%
+  purrr::map(
+    function(df){
+      df %>%
+        mutate(
+          is_secret_freq = N_OBS > 0 & N_OBS < 3,
+          is_secret_dom = (MAX != 0) & (MAX > TOT*0.85),
+          is_secret_prim = is_secret_freq | is_secret_dom
+        )
+    }
+  )
+
+T1_masq <- tryCatch(
+  {
+    tab_multi_manager(
+      list_tables = liste_4tabs,
+      list_explanatory_vars = liste_vars_4tabs,
+      dir_name = "tauargus_engine_files/p6ex2/",
+      hrc = list(ACTIVITY = act_hrc_file, NUTS = nuts_hrc_file),
+      totcode = "Total",
+      value = "TOT",
+      freq = "N_OBS",
+      secret_var = "is_secret_prim",
+      suppress = "MOD(1,300,1,0,0)"
+    ) %>% 
+    purrr::map(
+      function(tab){
+        tab %>% 
+          rename_with(~"is_secret_final", last_col()) %>% 
+          mutate(
+            statut_final = case_when(
+              is_secret_freq ~ "A",
+              is_secret_dom ~ "B",
+              is_secret_final ~"D",
+              TRUE ~ "V"
+            )
+          )
+      }
+    )
+  },
+  error = function(e) {
+    message("Erreur lors de l'exécution de T1_masq : ", conditionMessage(e))
+    NULL
+  }
+)
+
+if (!is.null(T1_masq)) {
+  saveRDS(T1_masq, "tauargus_engine_files/p6ex2/T1_masq.rds")
+}
+
+```
+
+
+
+
+**Résumé de la pose du secret :**
+
+```{r}
+T1_masq  %>% 
+  purrr::imap_dfr(
+    function(tab, nom){
+      tab %>% 
+        group_by(statut_final) %>% 
+        summarise(
+          n_cell = n(),
+          freq_cell = sum(N_OBS),
+          val_cell = sum(TOT)
+        ) %>% 
+        mutate(
+          across(
+            all_of(ends_with("_cell")),
+            ~./sum(.)*100,
+            .names = "{.col}_pc"
+          )
+        ) %>% 
+        mutate(table = nom) %>%
+        relocate(table)
+    }
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Résumé de la pose du secret (tauargus) :**
+
+```{r}
+T1_masq_tauargus <- readRDS("tauargus_files/p6ex2/T1_masq.rds")
+
+T1_masq_tauargus  %>% 
+  purrr::imap_dfr(
+    function(tab, nom){
+      tab %>% 
+        group_by(statut_final) %>% 
+        summarise(
+          n_cell = n(),
+          freq_cell = sum(N_OBS),
+          val_cell = sum(TOT)
+        ) %>% 
+        mutate(
+          across(
+            all_of(ends_with("_cell")),
+            ~./sum(.)*100,
+            .names = "{.col}_pc"
+          )
+        ) %>% 
+        mutate(table = nom) %>%
+        relocate(table)
+    }
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Concordance des marques entre tauargus-engine et tauargus**
+
+```{r}
+if (setequal(T1_masq, T1_masq_tauargus)) {
+  cat("Résultats totalement identiques.")
+} else {
+  cat("Résultats différents.")
+}
+```
+
+
+## Exemple 3
+
+Imaginons que nous souhaitons diffuser le CA des entreprises ventilé 
+par secteur d'activité et taille d'entreprises, d'une part, et par secteur 
+d'activité et par catégorie juridique d'autre part.
+
+Supposons que notre interlocuteur souhaite disposer d'un sous-total supplémentaire 
+qu'on appellera `D_TO_M` et qui correspond à l'agrégation des codes `D` à `M` du 
+niveau A21 de la NAF.
+
+**Tableaux :**
+  
+  ::: panel-tabset
+
+### turnover_act_size
+```{r}
+
+turnover_act_size %>%
+  DT::datatable(
+    class = 'cell-border stripe',
+    rownames = FALSE,
+    filter = "top",
+    options = list(
+      pageLength = 15,
+      lengthMenu = c(15, 20, 50, 100),
+      initComplete = htmlwidgets::JS(
+        "function(settings, json) {",
+        "$('body').css({'font-family': 'Calibri'});",
+        "}"
+      ),
+      dom = 'tp'
+    )
+  )
+```
+
+### turnover_act_size_D_TO_M
+
+```{r}
+dm <- LETTERS[4:13]
+dm_A88 <- activity_corr_table %>% filter(A21 %in% dm) %>% pull(A88)
+
+
+turnover_act_size_D_TO_M <- turnover_act_size %>%
+  filter(
+    ACTIVITY %in% c(dm, dm_A88)
+  ) %>%
+  bind_rows(
+    turnover_act_size %>%
+      filter(
+        ACTIVITY %in% dm
+      ) %>%
+      group_by(SIZE) %>%
+      summarise(N_OBS = sum(N_OBS), TOT = sum(TOT), MAX = max(MAX)) %>%
+      mutate(ACTIVITY = "D_TO_M")
+  ) 
+
+turnover_act_size_D_TO_M %>%
+  DT::datatable(
+    class = 'cell-border stripe',
+    rownames = FALSE,
+    filter = "top",
+    options = list(
+      pageLength = 15,
+      lengthMenu = c(15, 20, 50, 100),
+      initComplete = htmlwidgets::JS(
+        "function(settings, json) {",
+        "$('body').css({'font-family': 'Calibri'});",
+        "}"
+      ),
+      dom = 'tp'
+    )
+  )
+```
+
+### turnover_act_cj
+
+```{r}
+turnover_act_cj %>%
+  DT::datatable(
+    class = 'cell-border stripe',
+    rownames = FALSE,
+    filter = "top",
+    options = list(
+      pageLength = 15,
+      lengthMenu = c(15, 20, 50, 100),
+      initComplete = htmlwidgets::JS(
+        "function(settings, json) {",
+        "$('body').css({'font-family': 'Calibri'});",
+        "}"
+      ),
+      dom = 'tp'
+    )
+  )
+```
+
+### turnover_act_cj_D_TO_M
+
+```{r}
+turnover_act_cj_D_TO_M <- turnover_act_cj %>%
+  filter(
+    ACTIVITY %in% c(dm, dm_A88)
+  ) %>%
+  bind_rows(
+    turnover_act_cj %>%
+      filter(
+        ACTIVITY %in% dm
+      ) %>%
+      group_by(CJ) %>%
+      summarise(N_OBS = sum(N_OBS), TOT = sum(TOT), MAX = max(MAX)) %>%
+      mutate(ACTIVITY = "D_TO_M")
+  ) 
+
+turnover_act_cj_D_TO_M %>%
+  DT::datatable(
+    class = 'cell-border stripe',
+    rownames = FALSE,
+    filter = "top",
+    options = list(
+      pageLength = 15,
+      lengthMenu = c(15, 20, 50, 100),
+      initComplete = htmlwidgets::JS(
+        "function(settings, json) {",
+        "$('body').css({'font-family': 'Calibri'});",
+        "}"
+      ),
+      dom = 'tp'
+    )
+  )
+```
+
+:::
+  
+**Pose du secret :**
+  
+```{r}
+liste_tabs_bonus <- list(
+  act_size = turnover_act_size,
+  act_size_dm = turnover_act_size_D_TO_M,
+  act_cj = turnover_act_cj,
+  act_cj_dm = turnover_act_cj_D_TO_M
+)
+
+liste_vars_bonus <- purrr::map(
+  liste_tabs_bonus,
+  function(tab) colnames(tab)[1:2]
+)
+
+hrc_act_file <- activity_corr_table %>% write_hrc2(file_name = "hrc/activity.hrc")
+
+hrc_act_dm_file <- activity_corr_table %>% 
+  filter(A88 %in% dm_A88) %>% 
+  select(-A10) %>% 
+  write_hrc2(file_name = "hrc/activity_DTM.hrc")
+
+liste_tabs_bonus <- liste_tabs_bonus %>% 
+  purrr::map(
+    function(df){
+      df %>%
+        mutate(
+          is_secret_freq = N_OBS > 0 & N_OBS < 3,
+          is_secret_dom = (MAX != 0) & (MAX > TOT*0.85),
+          is_secret_prim = is_secret_freq | is_secret_dom
+        )
+    }
+  )
+
+liste_vars_bonus <- liste_tabs_bonus %>% purrr::map(function(tab) colnames(tab)[1:2])
+
+liste_4tabs <- liste_4tabs %>%
+  purrr::map(
+    function(df){
+      df %>%
+        mutate(
+          is_secret_freq = N_OBS > 0 & N_OBS < 3,
+          is_secret_dom = (MAX != 0) & (MAX > TOT*0.85),
+          is_secret_prim = is_secret_freq | is_secret_dom
+        )
+    }
+  )
+
+T2_masq <- tryCatch(
+  {
+    tab_multi_manager(
+      list_tables = liste_tabs_bonus,
+      list_explanatory_vars = liste_vars_bonus,
+      hrc = c(ACTIVITY = hrc_act_file), # hiérarchie principale d'activité
+      alt_hrc = list( #hiérarchie alternatives dans les deux tableaux supp
+        act_size_dm = c(ACTIVITY = hrc_act_dm_file),
+        act_cj_dm = c(ACTIVITY = hrc_act_dm_file)
+      ),
+      dir_name = "tauargus_engine_files/p6ex3/",
+      value = "TOT",
+      freq = "N_OBS",
+      secret_var = "is_secret_prim",
+      totcode =  "Total", # totcode valable pour toutes les variables dans tous les tableaux
+      alt_totcode = list(# totcode alternatif pour l'activité dans les deux tableaux supp
+        act_size_dm = c(ACTIVITY = "D_TO_M"),
+        act_cj_dm = c(ACTIVITY = "D_TO_M")
+      ),
+      suppress = "MOD(1,300,1,0,0)"
+    ) %>% 
+      purrr::map(
+        function(tab){
+          tab %>% 
+            rename_with(~"is_secret_final", last_col()) %>% 
+            mutate(
+              statut_final = case_when(
+                is_secret_freq ~ "A",
+                is_secret_dom ~ "B",
+                is_secret_final ~"D",
+                TRUE ~ "V"
+              )
+            )
+        }
+      )
+  },
+  error = function(e) {
+    message("Erreur lors de l'exécution de T2_masq : ", conditionMessage(e))
+    NULL
+  }
+)
+
+if (!is.null(T2_masq)) {
+  saveRDS(T2_masq, "tauargus_engine_files/p6ex3/T2_masq.rds")
+}
+
+```
+
+
+
+
+**Résumé de la pose du secret :**
+  
+```{r}
+T2_masq  %>% 
+  purrr::imap_dfr(
+    function(tab, nom){
+      tab %>% 
+        group_by(statut_final) %>% 
+        summarise(
+          n_cell = n(),
+          freq_cell = sum(N_OBS),
+          val_cell = sum(TOT)
+        ) %>% 
+        mutate(
+          across(
+            all_of(ends_with("_cell")),
+            ~./sum(.)*100,
+            .names = "{.col}_pc"
+          )
+        ) %>% 
+        mutate(table = nom) %>%
+        relocate(table)
+    }
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Résumé de la pose du secret (tauargus) :**
+
+```{r}
+T2_masq_tauargus <- readRDS("tauargus_files/p6ex3/T2_masq.rds")
+
+T2_masq_tauargus  %>% 
+  purrr::imap_dfr(
+    function(tab, nom){
+      tab %>% 
+        group_by(statut_final) %>% 
+        summarise(
+          n_cell = n(),
+          freq_cell = sum(N_OBS),
+          val_cell = sum(TOT)
+        ) %>% 
+        mutate(
+          across(
+            all_of(ends_with("_cell")),
+            ~./sum(.)*100,
+            .names = "{.col}_pc"
+          )
+        ) %>% 
+        mutate(table = nom) %>%
+        relocate(table)
+    }
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Concordance des marques entre tauargus-engine et tauargus**
+  
+```{r}
+if (setequal(T2_masq, T2_masq_tauargus)) {
+  cat("Résultats totalement identiques.")
+} else {
+  cat("Résultats différents.")
+}
+```
+

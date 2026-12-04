@@ -1,0 +1,38 @@
+04-déc.-2026 16:04:34 : Start of batch procedure; file: Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\pol_reg.arb
+04-déc.-2026 16:04:34 : <OPENTABLEDATA> "Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\pol_reg.tab"
+04-déc.-2026 16:04:34 : <OPENMETADATA> "Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\pol_reg.rda"
+04-déc.-2026 16:04:34 : <SPECIFYTABLE> "POLL""REGION"|"VALUE"||
+04-déc.-2026 16:04:34 : <SAFETYRULE> MAN(0)
+04-déc.-2026 16:04:34 : <READTABLE> 1
+04-déc.-2026 16:04:34 : Tables have been read
+04-déc.-2026 16:04:34 : <APRIORI> "Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\pol_reg.hst",1,",",0,0
+04-déc.-2026 16:04:34 : Apriory file: Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\pol_reg.hst has been applied
+                       to table: POLL x REGION | VALUE
+04-déc.-2026 16:04:34 : Apriori file Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\pol_reg.hst has been read
+04-déc.-2026 16:04:34 : <SUPPRESS> MOD(1,300,1,0,0)
+04-déc.-2026 16:04:34 : Start of the modular protection for table POLL x REGION | VALUE
+04-déc.-2026 16:04:35 : End of modular protection. Time used 0 seconds
+                       Number of suppressions: 3
+04-déc.-2026 16:04:35 : <WRITETABLE> (1,4,,"Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\pol_reg.csv")
+04-déc.-2026 16:04:35 : Table: POLL x REGION | VALUE has been written
+                       Output file name: Z:\confidentialite\divers\test-tauargus-engine\tauargus_engine_files\p6ex1\exemple\pol_reg.csv
+04-déc.-2026 16:04:35 : End of TauArgus run
+04-déc.-2026 16:40:57 : Start of batch procedure; file: Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\pol_reg.arb
+04-déc.-2026 16:40:57 : <OPENTABLEDATA> "Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\pol_reg.tab"
+04-déc.-2026 16:40:58 : <OPENMETADATA> "Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\pol_reg.rda"
+04-déc.-2026 16:40:58 : <SPECIFYTABLE> "POLL""REGION"|"VALUE"||
+04-déc.-2026 16:40:58 : <SAFETYRULE> MAN(0)
+04-déc.-2026 16:40:58 : <READTABLE> 1
+04-déc.-2026 16:40:58 : Tables have been read
+04-déc.-2026 16:40:58 : <APRIORI> "Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\pol_reg.hst",1,",",0,0
+04-déc.-2026 16:40:58 : Apriory file: Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\pol_reg.hst has been applied
+                       to table: POLL x REGION | VALUE
+04-déc.-2026 16:40:58 : Apriori file Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\pol_reg.hst has been read
+04-déc.-2026 16:40:58 : <SUPPRESS> MOD(1,300,1,0,0)
+04-déc.-2026 16:40:58 : Start of the modular protection for table POLL x REGION | VALUE
+04-déc.-2026 16:40:58 : End of modular protection. Time used 0 seconds
+                       Number of suppressions: 3
+04-déc.-2026 16:40:58 : <WRITETABLE> (1,4,,"Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\pol_reg.csv")
+04-déc.-2026 16:40:58 : Table: POLL x REGION | VALUE has been written
+                       Output file name: Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex1\pol_reg.csv
+04-déc.-2026 16:40:58 : End of TauArgus run

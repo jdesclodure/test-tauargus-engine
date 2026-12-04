@@ -1,0 +1,19 @@
+04-déc.-2026 16:41:36 : Start of batch procedure; file: Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex2\nuts_size.arb
+04-déc.-2026 16:41:36 : <OPENTABLEDATA> "Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex2\nuts_size.tab"
+04-déc.-2026 16:41:36 : <OPENMETADATA> "Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex2\nuts_size.rda"
+04-déc.-2026 16:41:36 : <SPECIFYTABLE> "NUTS""SIZE"|"TOT"||
+04-déc.-2026 16:41:36 : <SAFETYRULE> MAN(0)
+04-déc.-2026 16:41:36 : <READTABLE> 1
+04-déc.-2026 16:41:37 : Tables have been read
+04-déc.-2026 16:41:37 : <APRIORI> "Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex2\nuts_size.hst",1,",",0,0
+04-déc.-2026 16:41:37 : Apriory file: Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex2\nuts_size.hst has been applied
+                       to table: NUTS x SIZE | TOT
+04-déc.-2026 16:41:37 : Apriori file Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex2\nuts_size.hst has been read
+04-déc.-2026 16:41:37 : <SUPPRESS> MOD(1,300,1,0,0)
+04-déc.-2026 16:41:37 : Start of the modular protection for table NUTS x SIZE | TOT
+04-déc.-2026 16:41:37 : End of modular protection. Time used 0 seconds
+                       Number of suppressions: 82
+04-déc.-2026 16:41:37 : <WRITETABLE> (1,4,,"Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex2\nuts_size.csv")
+04-déc.-2026 16:41:37 : Table: NUTS x SIZE | TOT has been written
+                       Output file name: Z:\confidentialite\divers\test-tauargus-engine\tauargus_files\p6ex2\nuts_size.csv
+04-déc.-2026 16:41:37 : End of TauArgus run
