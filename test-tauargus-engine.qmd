@@ -663,12 +663,12 @@ cat("Résultats totalement identiques.")
 cat("Résultats différents.\nVoici les observations différentes :\n")
 
 bind_rows(
-  anti_join(T3_masq_tauargus, T3_masq, by = join_by(ACT, SIZE, Status)) |>
+  anti_join(T3_masq_tauargus, T3_masq, by = join_by(ACT, SIZE, CJ, Status)) |>
     mutate(source = "tauargus"),
-  anti_join(T3_masq, T3_masq_tauargus, by = join_by(ACT, SIZE, Status)) |>
+  anti_join(T3_masq, T3_masq_tauargus, by = join_by(ACT, SIZE, CJ,Status)) |>
     mutate(source = "tauargus-engine")
 ) |>
-  arrange(ACT, SIZE, source) %>%
+  arrange(ACT, SIZE, CJ, source) %>%
   DT::datatable(
     class = 'cell-border stripe',
     rownames = FALSE,
@@ -840,7 +840,7 @@ if (isTRUE(all.equal(T0_masq_tauargus, T0_masq))) {
     anti_join(T0_masq, T0_masq_tauargus, by = join_by(geo, Status)) |>
       mutate(source = "tauargus-engine")
   ) |>
-    arrange(ACTIVITY, SIZE, source) %>%
+    arrange(geo, source) %>%
   DT::datatable(
     class = 'cell-border stripe',
     rownames = FALSE,
