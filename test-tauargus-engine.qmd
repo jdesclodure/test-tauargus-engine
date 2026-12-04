@@ -53,7 +53,7 @@ Nous voulons tester tauargus-engine pour vérifier s’il peut remplacer tau-Arg
 - les valeurs à 0 (fréquences non nulles) ~~→ ne fonctionne pas~~ → fonctionne avec la nouvelle version de tauargus-engine
 - hiérarchies ~~→ ne fonctionne pas~~ → fonctionne avec la nouvelle version de tauargus-engine
 - les différentes méthodes (surtout Modular)
-- la concordance des masques → légères différences pour le secret secondaire (parfois en faveur de tauargus ou de tauargus-engine)
+- la concordance des masques → légères différences pour le secret secondaire (parfois en faveur de tauargus ou de tauargus-engine). De légères différences sont attendues car Tau-Argus et tauargus-engine utilisent des solveurs différents (CPLEX/Xpress contre HiGHS), qui peuvent produire des solutions de suppression distinctes mais offrant le même niveau de protection statistique.
 - tab_multi_manager()
 - formation de bout en bout
 - etc.
@@ -121,7 +121,7 @@ T0_masq <- tab_rtauargus(
   secret_var = "is_secret_prim",
   value = "VALUE",
   freq = "FREQ",
-  suppress = "MOD(1,5,1,0,0)",
+  suppress = "MOD(1,300,1,0,0)",
   totcode = c(ACTIVITY="Total",SIZE="Total"),
   verbose = FALSE
 ) %>% 
@@ -270,7 +270,7 @@ T1_masq <- tab_rtauargus(
   secret_var = "is_secret_prim", # on peut aussi mettre directement is_secret_freq
   value = "VALUE",
   freq = "FREQ",
-  suppress = "MOD(1,5,1,0,0)",
+  suppress = "MOD(1,300,1,0,0)",
   totcode = c(ACT="Ensemble", SIZE="Ensemble"),
   verbose = FALSE
 ) %>% 
@@ -424,7 +424,7 @@ T2_masq <- tab_rtauargus(
   secret_var = "is_secret_prim",
   value = "VALUE",
   freq = "FREQ",
-  suppress = "MOD(1,5,1,0,0)",
+  suppress = "MOD(1,300,1,0,0)",
   totcode = c(ACT="Ensemble", SIZE="Ensemble"),
   verbose = FALSE
 ) %>% 
@@ -584,7 +584,7 @@ T3_masq <- tryCatch(
       secret_var = "is_secret_prim",
       value = "VALUE",
       freq = "FREQ",
-      suppress = "MOD(1,5,1,0,0)",
+      suppress = "MOD(1,300,1,0,0)",
       totcode = c(ACT = "Ensemble", SIZE = "Ensemble", CJ = "Ensemble"),
       verbose = FALSE
     ) %>%
@@ -751,7 +751,7 @@ T0_masq <- tryCatch(
       hrc = c(geo = "hrc/pays_TA.hrc"),
       secret_var = "is_secret_freq",
       value = "freq",
-      suppress = "MOD(1,5,1,0,0)",
+      suppress = "MOD(1,300,1,0,0)",
       totcode = c(geo = "Pays"),
       verbose = FALSE
     ) %>% 
@@ -916,7 +916,7 @@ T1_masq <- tryCatch(
       secret_var = "is_secret_prim",
       value = "VALUE",
       freq = "FREQ",
-      suppress = "MOD(1,5,1,0,0)",
+      suppress = "MOD(1,300,1,0,0)",
       totcode = c(ACT = "Ensemble", SIZE = "Ensemble"),
       verbose = FALSE
     ) %>%
@@ -1076,7 +1076,7 @@ T4_masq <- tryCatch(
       value = "VALUE",
       freq = "FREQ",
       maxscore = "MAX",
-      suppress = "MOD(1,5,1,0,0)",
+      suppress = "MOD(1,300,1,0,0)",
       totcode = c(ACTIVITY = "Ensemble", NUTS = "EST", SIZE = "Ensemble"),
       verbose = FALSE
     ) %>%
