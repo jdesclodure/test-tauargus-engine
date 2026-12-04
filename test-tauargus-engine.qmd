@@ -1618,7 +1618,7 @@ niveau A21 de la NAF.
 
 **Tableaux :**
   
-  ::: panel-tabset
+::: panel-tabset
 
 ### turnover_act_size
 ```{r}
