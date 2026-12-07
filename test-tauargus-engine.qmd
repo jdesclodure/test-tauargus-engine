@@ -80,10 +80,8 @@ if (platform == "") {
 
 # Tests à réaliser
 
-Recopie des objectifs du [document Codim sur la sortie de Tau-argus](https://codimd.dev.kube.insee.fr/PP4Z-lbPRaarHYYzQpKT-w?view#).
-
 ::: {.callout-note title="Objectifs"}
-Nous voulons tester tauargus-engine pour vérifier s’il peut remplacer tau-Argus. Tester le maximum de cas d’usages d’ici fin décembre via rtauargus.native. À tester (en cas d’erreur, relancer l’exemple en ligne de commande pour s’assurer que l’erreur vient de tauargus-engine et non de rtauargus.native) :
+À tester :
 
 - intervalles de protection
 - les valeurs à 0 (fréquences non nulles) ~~→ ne fonctionne pas~~ → fonctionne avec la nouvelle version de tauargus-engine
