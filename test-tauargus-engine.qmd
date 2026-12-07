@@ -18,6 +18,17 @@ format:
 ---
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
+
+################ Paramétrage du moteur ################
+# platform <- "_windows" # tauargus-engine-windows
+platform <- "_linux" # tauargus-engine-linux
+# platform <- "" # Tau-argus.exe
+
+################ Paramétrage de la méthode de suppression ################
+suppress_method <- "MOD(1,300,1,0,0)"
+
+############### Fin des paramétrages ############### 
+
 packages <- c(
   "purrr", "dplyr", "tidyr", "data.table", "gdata",
   "stringr", "rlang", "zoo", "sdcHierarchies",
@@ -36,9 +47,34 @@ if (length(packages_absents) > 0) {
 invisible(lapply(packages, library, character.only = TRUE))
 
 library(dplyr, warn.conflicts = FALSE, quietly = TRUE)
-library(rtauargus.native, warn.conflicts = FALSE, quietly = TRUE)
 
 flextable::set_flextable_defaults(big.mark = " ", decimal.mark = ",")
+
+################ chargement des packages et configuration des dossiers ################
+
+## dossier de la méthode de suppression
+if (startsWith(suppress_method, "MOD")) {
+  method_folder <- "MODULAR"
+}
+
+## chargement automatique de la bonne librairie et définition automatique
+## des dossiers 
+if (platform == "") {
+  
+  library(rtauargus, warn.conflicts = FALSE, quietly = TRUE)
+  options(
+    rtauargus.tauargus_exe =
+      "Y:/Logiciels/TauArgus/TauArgus_4.2.5.TEST/TauArgus.exe"
+  )
+  folder <- paste0(method_folder, "/tauargus_files", platform)
+    
+} else {
+  
+  library(rtauargus.native, warn.conflicts = FALSE, quietly = TRUE)
+  folder <- paste0(method_folder, "/tauargus_engine_files", platform)
+  print(paste("rtauargus.native version:", packageVersion("rtauargus.native")))
+  
+}
 
 ```
 
@@ -53,8 +89,8 @@ Nous voulons tester tauargus-engine pour vérifier s’il peut remplacer tau-Arg
 - les valeurs à 0 (fréquences non nulles) ~~→ ne fonctionne pas~~ → fonctionne avec la nouvelle version de tauargus-engine
 - hiérarchies ~~→ ne fonctionne pas~~ → fonctionne avec la nouvelle version de tauargus-engine
 - les différentes méthodes (surtout Modular)
-- la concordance des masques → légères différences pour le secret secondaire (parfois en faveur de tauargus ou de tauargus-engine). De légères différences sont attendues car Tau-Argus et tauargus-engine utilisent des solveurs différents (CPLEX/Xpress contre HiGHS), qui peuvent produire des solutions de suppression distinctes mais offrant le même niveau de protection statistique.
-- tab_multi_manager()
+- la concordance des masques → légères différences pour le secret secondaire (parfois en faveur de tauargus ou de tauargus-engine). De légères différences sont attendues car Tau-Argus et tauargus-engine utilisent des solveurs différents (CPLEX/Xpress contre HiGHS), qui peuvent produire des solutions de suppression distinctes mais offrant le même niveau de protection statistique. Il y avait aussi des différences entre les masques produits par la version windows de tauargus-engine et ceux de la version linux de tauargus-engine. L'[issue 60](https://github.com/trygu/rtauargus.native/issues/60) a permis de corriger les différences observées entre la version windows de tauargus-engine et la version linux de tauargus-engine.
+- tab_multi_manager() → fonctionne
 - formation de bout en bout
 - etc.
 :::
@@ -113,15 +149,15 @@ T0_detect <- T0 %>%
     is_secret_prim = is_secret_freq | is_secret_dom
   )
 
-T0_masq <- tab_rtauargus(
+T0_mask <- tab_rtauargus(
   T0_detect,
-  dir_name = "tauargus_engine_files/p3ex1",
+  dir_name = paste0(folder, "/p3ex1"),
   files_name = "T0",
   explanatory_vars = c("ACTIVITY","SIZE"),
   secret_var = "is_secret_prim",
   value = "VALUE",
   freq = "FREQ",
-  suppress = "MOD(1,300,1,0,0)",
+  suppress = suppress_method,
   totcode = c(ACTIVITY="Total",SIZE="Total"),
   verbose = FALSE
 ) %>% 
@@ -133,9 +169,9 @@ T0_masq <- tab_rtauargus(
     )
   )
 
-write.csv(T0_masq, "tauargus_engine_files/p3ex1/T0_masq.csv", row.names = FALSE)
+write.csv(T0_mask, paste0(folder, "/p3ex1/T0_mask.csv"), row.names = FALSE)
 
-T0_masq %>%
+T0_mask %>%
   DT::datatable(
     class = 'cell-border stripe',
     rownames = FALSE,
@@ -156,7 +192,7 @@ T0_masq %>%
 **Résumé de la pose du secret :**
 
 ```{r}
-T0_masq %>% 
+T0_mask %>% 
   group_by(statut_final) %>% 
   summarise(
     n_cell = n(),
@@ -176,9 +212,9 @@ T0_masq %>%
 **Résumé de la pose du secret (tauargus) :**
 
 ```{r}
-T0_masq_tauargus <- read.csv("tauargus_files/p3ex1/T0_masq.csv")
+T0_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files//p3ex1/T0_mask.csv"))
 
-T0_masq_tauargus  %>% 
+T0_mask_tauargus  %>% 
   group_by(statut_final) %>% 
   summarise(
     n_cell = n(),
@@ -198,15 +234,15 @@ T0_masq_tauargus  %>%
 **Concordance des marques entre tauargus-engine et tauargus**
 
 ```{r}
-if (isTRUE(all.equal(T0_masq_tauargus, T0_masq))) {
+if (isTRUE(all.equal(T0_mask_tauargus, T0_mask))) {
   cat("Résultats totalement identiques.")
 } else {
   cat("Résultats différents.\nVoici les observations différentes :\n")
   
   bind_rows(
-    anti_join(T0_masq_tauargus, T0_masq, by = join_by(ACTIVITY, SIZE, Status)) |>
+    anti_join(T0_mask_tauargus, T0_mask, by = join_by(ACTIVITY, SIZE, Status)) |>
       mutate(source = "tauargus"),
-    anti_join(T0_masq, T0_masq_tauargus, by = join_by(ACTIVITY, SIZE, Status)) |>
+    anti_join(T0_mask, T0_mask_tauargus, by = join_by(ACTIVITY, SIZE, Status)) |>
       mutate(source = "tauargus-engine")
   ) |>
     arrange(ACTIVITY, SIZE, source) %>%
@@ -262,15 +298,15 @@ T1_detect <- T1 %>%
     is_secret_prim = is_secret_freq
   )
 
-T1_masq <- tab_rtauargus(
+T1_mask <- tab_rtauargus(
   T1_detect,
-  dir_name = "tauargus_engine_files/p3ex2",
+  dir_name = paste0(folder, "/p3ex2"),
   files_name = "T1",
   explanatory_vars = c("ACT","SIZE"),
   secret_var = "is_secret_prim", # on peut aussi mettre directement is_secret_freq
   value = "VALUE",
   freq = "FREQ",
-  suppress = "MOD(1,300,1,0,0)",
+  suppress = suppress_method,
   totcode = c(ACT="Ensemble", SIZE="Ensemble"),
   verbose = FALSE
 ) %>% 
@@ -281,9 +317,9 @@ T1_masq <- tab_rtauargus(
     )
   )
 
-write.csv(T1_masq, "tauargus_engine_files/p3ex2/T1_masq.csv", row.names = FALSE)
+write.csv(T1_mask, paste0(folder, "/p3ex2/T1_mask.csv"), row.names = FALSE)
 
-T1_masq %>%
+T1_mask %>%
   DT::datatable(
     class = 'cell-border stripe',
     rownames = FALSE,
@@ -304,7 +340,7 @@ T1_masq %>%
 **Résumé de la pose du secret :**
 
 ```{r}
-T1_masq  %>% 
+T1_mask  %>% 
   group_by(statut_final) %>% 
   summarise(
     n_cell = n(),
@@ -325,9 +361,9 @@ T1_masq  %>%
 **Résumé de la pose du secret (tauargus) :**
 
 ```{r}
-T1_masq_tauargus <- read.csv("tauargus_files/p3ex2/T1_masq.csv")
+T1_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files//p3ex2/T1_mask.csv"))
 
-T1_masq_tauargus  %>% 
+T1_mask_tauargus  %>% 
   group_by(statut_final) %>% 
   summarise(
     n_cell = n(),
@@ -347,15 +383,15 @@ T1_masq_tauargus  %>%
 **Concordance des marques entre tauargus-engine et tauargus**
 
 ```{r}
-if (isTRUE(all.equal(T1_masq_tauargus, T1_masq))) {
+if (isTRUE(all.equal(T1_mask_tauargus, T1_mask))) {
   cat("Résultats totalement identiques.")
 } else {
   cat("Résultats différents.\nVoici les observations différentes :\n")
   
   bind_rows(
-    anti_join(T1_masq_tauargus, T1_masq, by = join_by(ACT, SIZE, Status)) |>
+    anti_join(T1_mask_tauargus, T1_mask, by = join_by(ACT, SIZE, Status)) |>
       mutate(source = "tauargus"),
-    anti_join(T1_masq, T1_masq_tauargus, by = join_by(ACT, SIZE, Status)) |>
+    anti_join(T1_mask, T1_mask_tauargus, by = join_by(ACT, SIZE, Status)) |>
       mutate(source = "tauargus-engine")
   ) |>
     arrange(ACT, SIZE, source) %>%
@@ -416,15 +452,15 @@ T2_detect <- T2 %>%
     is_secret_prim = is_secret_freq | is_secret_dom
   )
 
-T2_masq <- tab_rtauargus(
+T2_mask <- tab_rtauargus(
   T2_detect,
-  dir_name = "tauargus_engine_files/p3ex3",
+  dir_name = paste0(folder, "/p3ex3"),
   files_name = "T2",
   explanatory_vars = c("ACT","SIZE"),
   secret_var = "is_secret_prim",
   value = "VALUE",
   freq = "FREQ",
-  suppress = "MOD(1,300,1,0,0)",
+  suppress = suppress_method,
   totcode = c(ACT="Ensemble", SIZE="Ensemble"),
   verbose = FALSE
 ) %>% 
@@ -436,9 +472,9 @@ T2_masq <- tab_rtauargus(
     )
   )
 
-write.csv(T2_masq, "tauargus_engine_files/p3ex3/T2_masq.csv", row.names = FALSE)
+write.csv(T2_mask, paste0(folder, "/p3ex3/T2_mask.csv"), row.names = FALSE)
 
-T2_masq %>%
+T2_mask %>%
   DT::datatable(
     class = 'cell-border stripe',
     rownames = FALSE,
@@ -459,7 +495,7 @@ T2_masq %>%
 **Résumé de la pose du secret :**
 
 ```{r}
-T2_masq  %>% 
+T2_mask  %>% 
   group_by(statut_final) %>% 
   summarise(
     n_cell = n(),
@@ -479,9 +515,9 @@ T2_masq  %>%
 **Résumé de la pose du secret (tauargus) :**
 
 ```{r}
-T2_masq_tauargus <- read.csv("tauargus_files/p3ex3/T2_masq.csv")
+T2_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p3ex3/T2_mask.csv"))
 
-T2_masq_tauargus  %>% 
+T2_mask_tauargus  %>% 
   group_by(statut_final) %>% 
   summarise(
     n_cell = n(),
@@ -501,15 +537,15 @@ T2_masq_tauargus  %>%
 **Concordance des marques entre tauargus-engine et tauargus**
 
 ```{r}
-if (isTRUE(all.equal(T2_masq_tauargus, T2_masq))) {
+if (isTRUE(all.equal(T2_mask_tauargus, T2_mask))) {
   cat("Résultats totalement identiques.")
 } else {
   cat("Résultats différents.\nVoici les observations différentes :\n")
   
   bind_rows(
-    anti_join(T2_masq_tauargus, T2_masq, by = join_by(ACT, SIZE, Status)) |>
+    anti_join(T2_mask_tauargus, T2_mask, by = join_by(ACT, SIZE, Status)) |>
       mutate(source = "tauargus"),
-    anti_join(T2_masq, T2_masq_tauargus, by = join_by(ACT, SIZE, Status)) |>
+    anti_join(T2_mask, T2_mask_tauargus, by = join_by(ACT, SIZE, Status)) |>
       mutate(source = "tauargus-engine")
   ) |>
     arrange(ACT, SIZE, source) %>%
@@ -530,6 +566,10 @@ if (isTRUE(all.equal(T2_masq_tauargus, T2_masq))) {
   )
 }
 ```
+
+::: {.callout-important title="Masques différents"}
+Pour ce tableau `tauargus-engine` génère un tout petit peu plus de secret secondaire.
+:::
 
 ## Exemple 4 (bonus)
 
@@ -574,17 +614,17 @@ T3_detect <- T3 %>%
     is_secret_prim = is_secret_freq
   )
 
-T3_masq <- tryCatch(
+T3_mask <- tryCatch(
   {
     tab_rtauargus(
       T3_detect,
-      dir_name = "tauargus_engine_files/p3ex4",
+      dir_name = paste0(folder, "/p3ex4"),
       files_name = "T3",
       explanatory_vars = c("ACT", "SIZE", "CJ"),
       secret_var = "is_secret_prim",
       value = "VALUE",
       freq = "FREQ",
-      suppress = "MOD(1,300,1,0,0)",
+      suppress = suppress_method,
       totcode = c(ACT = "Ensemble", SIZE = "Ensemble", CJ = "Ensemble"),
       verbose = FALSE
     ) %>%
@@ -597,15 +637,15 @@ T3_masq <- tryCatch(
       )
   },
   error = function(e) {
-    message("Erreur lors de l'exécution de T3_masq : ", conditionMessage(e))
+    message("Erreur lors de l'exécution de T3_mask : ", conditionMessage(e))
     NULL
   }
 )
 
-if (!is.null(T3_masq)) {
+if (!is.null(T3_mask)) {
   write.csv(
-    T3_masq,
-    "tauargus_engine_files/p3ex4/T3_masq.csv",
+    T3_mask,
+    paste0(folder, "/p3ex4/T3_mask.csv"),
     row.names = FALSE
   )
 }
@@ -615,7 +655,7 @@ if (!is.null(T3_masq)) {
 **Résumé de la pose du secret :**
 
 ```{r}
-T3_masq  %>% 
+T3_mask  %>% 
   group_by(statut_final) %>% 
   summarise(
     n_cell = n(),
@@ -635,9 +675,9 @@ T3_masq  %>%
 **Résumé de la pose du secret (tauargus) :**
 
 ```{r}
-T3_masq_tauargus <- read.csv("tauargus_files/p3ex4/T3_masq.csv")
+T3_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p3ex4/T3_mask.csv"))
 
-T3_masq_tauargus  %>% 
+T3_mask_tauargus  %>% 
   group_by(statut_final) %>% 
   summarise(
     n_cell = n(),
@@ -657,15 +697,15 @@ T3_masq_tauargus  %>%
 **Concordance des marques entre tauargus-engine et tauargus**
 
 ```{r}
-if (isTRUE(all.equal(T3_masq_tauargus, T3_masq))) {
+if (isTRUE(all.equal(T3_mask_tauargus, T3_mask))) {
 cat("Résultats totalement identiques.")
 } else {
 cat("Résultats différents.\nVoici les observations différentes :\n")
 
 bind_rows(
-  anti_join(T3_masq_tauargus, T3_masq, by = join_by(ACT, SIZE, CJ, Status)) |>
+  anti_join(T3_mask_tauargus, T3_mask, by = join_by(ACT, SIZE, CJ, Status)) |>
     mutate(source = "tauargus"),
-  anti_join(T3_masq, T3_masq_tauargus, by = join_by(ACT, SIZE, CJ,Status)) |>
+  anti_join(T3_mask, T3_mask_tauargus, by = join_by(ACT, SIZE, CJ,Status)) |>
     mutate(source = "tauargus-engine")
 ) |>
   arrange(ACT, SIZE, CJ, source) %>%
@@ -740,17 +780,35 @@ T0_detect <- T0 %>%
       is_secret_freq = freq > 0 & freq < 3
     )
 
-T0_masq <- tryCatch(
+geo_hrc <- write_hrc2(
+  data.frame(
+    region = c(
+      rep("Nord", 3),
+      rep("Ouest", 4),
+      rep("Est", 3),
+      rep("Sud", 2)
+    ),
+    departement = c(
+      "N1", "N2", "N3",
+      "O1", "O2", "O3", "O4",
+      "E1", "E2", "E3",
+      "S1", "S2"
+    )
+  ), 
+  file_name = paste0(folder, "/p5ex1","/pays_TA.hrc")
+)
+
+T0_mask <- tryCatch(
   {
     tab_rtauargus(
       T0_detect,
-      dir_name = "tauargus_engine_files/p5ex1",
+      dir_name = paste0(folder, "/p5ex1"),
       files_name = "T0",
       explanatory_vars = "geo",
-      hrc = c(geo = "hrc/pays_TA.hrc"),
+      hrc = c(geo = geo_hrc),
       secret_var = "is_secret_freq",
       value = "freq",
-      suppress = "MOD(1,300,1,0,0)",
+      suppress = suppress_method,
       totcode = c(geo = "Pays"),
       verbose = FALSE
     ) %>% 
@@ -762,15 +820,15 @@ T0_masq <- tryCatch(
     )
   },
   error = function(e) {
-    message("Erreur lors de l'exécution de T0_masq : ", conditionMessage(e))
+    message("Erreur lors de l'exécution de T0_mask : ", conditionMessage(e))
     NULL
   }
 )
 
-if (!is.null(T0_masq)) {
+if (!is.null(T0_mask)) {
   write.csv(
-    T0_masq,
-    "tauargus_engine_files/p5ex1/T0_masq.csv",
+    T0_mask,
+    paste0(folder, "/p5ex1/T0_mask.csv"),
     row.names = FALSE
   )
 }
@@ -783,7 +841,7 @@ if (!is.null(T0_masq)) {
 **Résumé de la pose du secret :**
 
 ```{r}
-T0_masq %>% 
+T0_mask %>% 
   group_by(statut_final) %>% 
   summarise(
     n_cell = n(),
@@ -802,7 +860,7 @@ T0_masq %>%
 **Résumé de la pose du secret (tauargus) :**
 
 ```{r}
-T0_masq_tauargus <- read.csv("tauargus_files/p5ex1/T0_masq.csv") %>% 
+T0_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p5ex1/T0_mask.csv")) %>% 
     mutate(
       statut_final = case_when(
         is_secret_freq ~ "A",
@@ -810,7 +868,7 @@ T0_masq_tauargus <- read.csv("tauargus_files/p5ex1/T0_masq.csv") %>%
       )
     )
 
-T0_masq_tauargus  %>% 
+T0_mask_tauargus  %>% 
   group_by(statut_final) %>% 
   summarise(
     n_cell = n(),
@@ -829,15 +887,15 @@ T0_masq_tauargus  %>%
 **Concordance des marques entre tauargus-engine et tauargus**
 
 ```{r}
-if (isTRUE(all.equal(T0_masq_tauargus, T0_masq))) {
+if (isTRUE(all.equal(T0_mask_tauargus, T0_mask))) {
   cat("Résultats totalement identiques.")
 } else {
   cat("Résultats différents.\nVoici les observations différentes :\n")
   
   bind_rows(
-    anti_join(T0_masq_tauargus, T0_masq, by = join_by(geo, Status)) |>
+    anti_join(T0_mask_tauargus, T0_mask, by = join_by(geo, Status)) |>
       mutate(source = "tauargus"),
-    anti_join(T0_masq, T0_masq_tauargus, by = join_by(geo, Status)) |>
+    anti_join(T0_mask, T0_mask_tauargus, by = join_by(geo, Status)) |>
       mutate(source = "tauargus-engine")
   ) |>
     arrange(geo, source) %>%
@@ -893,7 +951,7 @@ T1 %>%
 **Pose du secret :**
 
 ```{r}
-act_hrc_file <- write_hrc2(activity_corr_table, file_name = "hrc/activity.hrc")
+act_hrc_file <- write_hrc2(activity_corr_table, file_name = paste0(folder, "/p5ex2","/activity.hrc"))
 
 T1_detect <- T1 %>%
   mutate(
@@ -904,18 +962,18 @@ T1_detect <- T1 %>%
     is_secret_prim = is_secret_freq | is_secret_dom
   )
 
-T1_masq <- tryCatch(
+T1_mask <- tryCatch(
   {
     tab_rtauargus(
       T1_detect,
-      dir_name = "tauargus_engine_files/p5ex2",
+      dir_name = paste0(folder, "/p5ex2"),
       files_name = "T1",
       explanatory_vars = c("ACT", "SIZE"),
       hrc = c(ACT = act_hrc_file),
       secret_var = "is_secret_prim",
       value = "VALUE",
       freq = "FREQ",
-      suppress = "MOD(1,300,1,0,0)",
+      suppress = suppress_method,
       totcode = c(ACT = "Ensemble", SIZE = "Ensemble"),
       verbose = FALSE
     ) %>%
@@ -928,15 +986,15 @@ T1_masq <- tryCatch(
       )
   },
   error = function(e) {
-    message("Erreur lors de l'exécution de T1_masq : ", conditionMessage(e))
+    message("Erreur lors de l'exécution de T1_mask : ", conditionMessage(e))
     NULL
   }
 )
 
-if (!is.null(T1_masq)) {
+if (!is.null(T1_mask)) {
   write.csv(
-    T1_masq,
-    "tauargus_engine_files/p5ex2/T1_masq.csv",
+    T1_mask,
+    paste0(folder, "/p5ex2/T1_mask.csv"),
     row.names = FALSE
   )
 }
@@ -945,7 +1003,7 @@ if (!is.null(T1_masq)) {
 **Résumé de la pose du secret :**
 
 ```{r}
-T1_masq  %>% 
+T1_mask  %>% 
   group_by(statut_final) %>% 
   summarise(
     n_cell = n(),
@@ -966,9 +1024,9 @@ T1_masq  %>%
 **Résumé de la pose du secret (tauargus) :**
 
 ```{r}
-T1_masq_tauargus <- read.csv("tauargus_files/p5ex2/T1_masq.csv")
+T1_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p5ex2/T1_mask.csv"))
 
-T1_masq_tauargus  %>% 
+T1_mask_tauargus  %>% 
   group_by(statut_final) %>% 
   summarise(
     n_cell = n(),
@@ -988,15 +1046,15 @@ T1_masq_tauargus  %>%
 **Concordance des marques entre tauargus-engine et tauargus**
 
 ```{r}
-if (isTRUE(all.equal(T1_masq_tauargus, T1_masq))) {
+if (isTRUE(all.equal(T1_mask_tauargus, T1_mask))) {
   cat("Résultats totalement identiques.")
 } else {
   cat("Résultats différents.\nVoici les observations différentes :\n")
   
   bind_rows(
-    anti_join(T1_masq_tauargus, T1_masq, by = join_by(ACT, SIZE, Status)) |>
+    anti_join(T1_mask_tauargus, T1_mask, by = join_by(ACT, SIZE, Status)) |>
       mutate(source = "tauargus"),
-    anti_join(T1_masq, T1_masq_tauargus, by = join_by(ACT, SIZE, Status)) |>
+    anti_join(T1_mask, T1_mask_tauargus, by = join_by(ACT, SIZE, Status)) |>
       mutate(source = "tauargus-engine")
   ) |>
     arrange(ACT, SIZE, source) %>%
@@ -1048,11 +1106,11 @@ T4 %>%
 **Pose du secret :**
 
 ```{r}
-act_hrc_file <- write_hrc2(activity_corr_table, file_name = "hrc/activity.hrc")
+act_hrc_file <- write_hrc2(activity_corr_table, file_name = paste0(folder, "/p5ex3","/activity.hrc"))
 
 nuts_hrc_file <- nuts23_fr_corr_table %>% 
   filter(NUTS2 %in% c("FR41","FR42","FR43")) %>% 
-  write_hrc2(file_name = "hrc/nuts23_est.hrc")
+  write_hrc2(file_name = paste0(folder, "/p5ex3","/nuts23_est.hrc"))
 
 T4_detect <- T4 %>%
   mutate(
@@ -1063,11 +1121,11 @@ T4_detect <- T4 %>%
     is_secret_prim = is_secret_freq | is_secret_dom
   )
 
-T4_masq <- tryCatch(
+T4_mask <- tryCatch(
   {
     tab_rtauargus(
       T4_detect,
-      dir_name = "tauargus_engine_files/p5ex3",
+      dir_name = paste0(folder, "/p5ex3"),
       files_name = "T4",
       explanatory_vars = c("ACTIVITY", "NUTS", "SIZE"),
       hrc = list(ACTIVITY = act_hrc_file, NUTS = nuts_hrc_file),
@@ -1075,7 +1133,7 @@ T4_masq <- tryCatch(
       value = "VALUE",
       freq = "FREQ",
       maxscore = "MAX",
-      suppress = "MOD(1,300,1,0,0)",
+      suppress = suppress_method,
       totcode = c(ACTIVITY = "Ensemble", NUTS = "EST", SIZE = "Ensemble"),
       verbose = FALSE
     ) %>%
@@ -1088,15 +1146,15 @@ T4_masq <- tryCatch(
       )
   },
   error = function(e) {
-    message("Erreur lors de l'exécution de T4_masq : ", conditionMessage(e))
+    message("Erreur lors de l'exécution de T4_mask : ", conditionMessage(e))
     NULL
   }
 )
 
-if (!is.null(T4_masq)) {
+if (!is.null(T4_mask)) {
   write.csv(
-    T4_masq,
-    "tauargus_engine_files/p5ex3/T4_masq.csv",
+    T4_mask,
+    paste0(folder, "/p5ex3/T4_mask.csv"),
     row.names = FALSE
   )
 }
@@ -1106,7 +1164,7 @@ if (!is.null(T4_masq)) {
 **Résumé de la pose du secret :**
 
 ```{r}
-T4_masq  %>% 
+T4_mask  %>% 
   group_by(statut_final) %>% 
   summarise(
     n_cell = n(),
@@ -1126,9 +1184,9 @@ T4_masq  %>%
 **Résumé de la pose du secret (tauargus) :**
 
 ```{r}
-T4_masq_tauargus <- read.csv("tauargus_files/p5ex3/T4_masq.csv")
+T4_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p5ex3/T4_mask.csv"))
 
-T4_masq_tauargus  %>% 
+T4_mask_tauargus  %>% 
   group_by(statut_final) %>% 
   summarise(
     n_cell = n(),
@@ -1148,15 +1206,15 @@ T4_masq_tauargus  %>%
 **Concordance des marques entre tauargus-engine et tauargus**
 
 ```{r}
-if (isTRUE(all.equal(T4_masq_tauargus, T4_masq))) {
+if (isTRUE(all.equal(T4_mask_tauargus, T4_mask))) {
 cat("Résultats totalement identiques.")
 } else {
 cat("Résultats différents.\nVoici les observations différentes :\n")
 
 bind_rows(
-  anti_join(T4_masq_tauargus, T4_masq, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+  anti_join(T4_mask_tauargus, T4_mask, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
     mutate(source = "tauargus"),
-  anti_join(T4_masq, T4_masq_tauargus, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+  anti_join(T4_mask, T4_mask_tauargus, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
     mutate(source = "tauargus-engine")
 ) |>
   arrange(ACTIVITY, NUTS, SIZE, source) %>%
@@ -1267,17 +1325,17 @@ liste_tabs_exemple <- purrr::map(
   }
 )
 
-T0_masq <- tryCatch(
+T0_mask <- tryCatch(
   {
     tab_multi_manager(
       list_tables = liste_tabs_exemple,
       list_explanatory_vars = liste_vars_exemple,
-      dir_name = "tauargus_engine_files/p6ex1/",
+      dir_name = paste0(folder, "/p6ex1/"),
       totcode = "TOT",
       value = "VALUE",
       freq = "FREQ",
       secret_var = "is_secret_freq",
-      suppress = "MOD(1,300,1,0,0)"
+      suppress = suppress_method
     ) %>% 
     purrr::map(
       function(tab){
@@ -1294,13 +1352,13 @@ T0_masq <- tryCatch(
     )
   },
   error = function(e) {
-    message("Erreur lors de l'exécution de T0_masq : ", conditionMessage(e))
+    message("Erreur lors de l'exécution de T0_mask : ", conditionMessage(e))
     NULL
   }
 )
 
-if (!is.null(T0_masq)) {
-  saveRDS(T0_masq, "tauargus_engine_files/p6ex1/T0_masq.rds")
+if (!is.null(T0_mask)) {
+  saveRDS(T0_mask, paste0(folder, "/p6ex1/T0_mask.rds"))
 }
 
 ```
@@ -1311,7 +1369,7 @@ if (!is.null(T0_masq)) {
 **Résumé de la pose du secret :**
 
 ```{r}
-T0_masq %>% 
+T0_mask %>% 
   purrr::imap_dfr(
     function(tab, nom){
       tab %>% 
@@ -1333,9 +1391,9 @@ T0_masq %>%
 **Résumé de la pose du secret (tauargus) :**
 
 ```{r}
-T0_masq_tauargus <- readRDS("tauargus_files/p6ex1/T0_masq.rds")
+T0_mask_tauargus <- readRDS(paste0(method_folder,"/tauargus_files/p6ex1/T0_mask.rds"))
 
-T0_masq_tauargus %>% 
+T0_mask_tauargus %>% 
   purrr::imap_dfr(
     function(tab, nom){
       tab %>% 
@@ -1357,7 +1415,7 @@ T0_masq_tauargus %>%
 **Concordance des marques entre tauargus-engine et tauargus**
 
 ```{r}
-if (setequal(T0_masq, T0_masq_tauargus)) {
+if (setequal(T0_mask, T0_mask_tauargus)) {
   cat("Résultats totalement identiques.")
 } else {
   cat("Résultats différents.\nVoici les observations différentes :\n")
@@ -1459,10 +1517,10 @@ turnover_nuts_cj %>%
 **Pose du secret :**
 
 ```{r}
-act_hrc_file <- write_hrc2(activity_corr_table, file_name = "hrc/activity.hrc")
+act_hrc_file <- write_hrc2(activity_corr_table, file_name = paste0(folder, "/p6ex2","/activity.hrc"))
 
 nuts_hrc_file <- nuts23_fr_corr_table %>% 
-  write_hrc2(file_name = "hrc/nuts23.hrc")
+  write_hrc2(file_name = paste0(folder, "/p6ex2","/nuts23.hrc"))
 
 liste_4tabs <- list(
   act_size = turnover_act_size,
@@ -1488,18 +1546,18 @@ liste_4tabs <- liste_4tabs %>%
     }
   )
 
-T1_masq <- tryCatch(
+T1_mask <- tryCatch(
   {
     tab_multi_manager(
       list_tables = liste_4tabs,
       list_explanatory_vars = liste_vars_4tabs,
-      dir_name = "tauargus_engine_files/p6ex2/",
+      dir_name = paste0(folder, "/p6ex2/"),
       hrc = list(ACTIVITY = act_hrc_file, NUTS = nuts_hrc_file),
       totcode = "Total",
       value = "TOT",
       freq = "N_OBS",
       secret_var = "is_secret_prim",
-      suppress = "MOD(1,300,1,0,0)"
+      suppress = suppress_method
     ) %>% 
     purrr::map(
       function(tab){
@@ -1517,13 +1575,13 @@ T1_masq <- tryCatch(
     )
   },
   error = function(e) {
-    message("Erreur lors de l'exécution de T1_masq : ", conditionMessage(e))
+    message("Erreur lors de l'exécution de T1_mask : ", conditionMessage(e))
     NULL
   }
 )
 
-if (!is.null(T1_masq)) {
-  saveRDS(T1_masq, "tauargus_engine_files/p6ex2/T1_masq.rds")
+if (!is.null(T1_mask)) {
+  saveRDS(T1_mask, paste0(folder, "/p6ex2/T1_mask.rds"))
 }
 
 ```
@@ -1534,7 +1592,7 @@ if (!is.null(T1_masq)) {
 **Résumé de la pose du secret :**
 
 ```{r}
-T1_masq  %>% 
+T1_mask  %>% 
   purrr::imap_dfr(
     function(tab, nom){
       tab %>% 
@@ -1565,9 +1623,9 @@ T1_masq  %>%
 **Résumé de la pose du secret (tauargus) :**
 
 ```{r}
-T1_masq_tauargus <- readRDS("tauargus_files/p6ex2/T1_masq.rds")
+T1_mask_tauargus <- readRDS(paste0(method_folder,"/tauargus_files/p6ex2/T1_mask.rds"))
 
-T1_masq_tauargus  %>% 
+T1_mask_tauargus  %>% 
   purrr::imap_dfr(
     function(tab, nom){
       tab %>% 
@@ -1598,7 +1656,7 @@ T1_masq_tauargus  %>%
 **Concordance des marques entre tauargus-engine et tauargus**
 
 ```{r}
-if (setequal(T1_masq, T1_masq_tauargus)) {
+if (setequal(T1_mask, T1_mask_tauargus)) {
   cat("Résultats totalement identiques.")
 } else {
   cat("Résultats différents.")
@@ -1753,12 +1811,12 @@ liste_vars_bonus <- purrr::map(
   function(tab) colnames(tab)[1:2]
 )
 
-hrc_act_file <- activity_corr_table %>% write_hrc2(file_name = "hrc/activity.hrc")
+hrc_act_file <- activity_corr_table %>% write_hrc2(file_name = paste0(folder, "/p6ex3","/activity.hrc"))
 
 hrc_act_dm_file <- activity_corr_table %>% 
   filter(A88 %in% dm_A88) %>% 
   select(-A10) %>% 
-  write_hrc2(file_name = "hrc/activity_DTM.hrc")
+  write_hrc2(file_name = paste0(folder, "/p6ex3","/activity_DTM.hrc"))
 
 liste_tabs_bonus <- liste_tabs_bonus %>% 
   purrr::map(
@@ -1786,7 +1844,7 @@ liste_4tabs <- liste_4tabs %>%
     }
   )
 
-T2_masq <- tryCatch(
+T2_mask <- tryCatch(
   {
     tab_multi_manager(
       list_tables = liste_tabs_bonus,
@@ -1796,7 +1854,7 @@ T2_masq <- tryCatch(
         act_size_dm = c(ACTIVITY = hrc_act_dm_file),
         act_cj_dm = c(ACTIVITY = hrc_act_dm_file)
       ),
-      dir_name = "tauargus_engine_files/p6ex3/",
+      dir_name = paste0(folder, "/p6ex3/"),
       value = "TOT",
       freq = "N_OBS",
       secret_var = "is_secret_prim",
@@ -1805,7 +1863,7 @@ T2_masq <- tryCatch(
         act_size_dm = c(ACTIVITY = "D_TO_M"),
         act_cj_dm = c(ACTIVITY = "D_TO_M")
       ),
-      suppress = "MOD(1,300,1,0,0)"
+      suppress = suppress_method
     ) %>% 
       purrr::map(
         function(tab){
@@ -1823,13 +1881,13 @@ T2_masq <- tryCatch(
       )
   },
   error = function(e) {
-    message("Erreur lors de l'exécution de T2_masq : ", conditionMessage(e))
+    message("Erreur lors de l'exécution de T2_mask : ", conditionMessage(e))
     NULL
   }
 )
 
-if (!is.null(T2_masq)) {
-  saveRDS(T2_masq, "tauargus_engine_files/p6ex3/T2_masq.rds")
+if (!is.null(T2_mask)) {
+  saveRDS(T2_mask, paste0(folder, "/p6ex3/T2_mask.rds"))
 }
 
 ```
@@ -1840,7 +1898,7 @@ if (!is.null(T2_masq)) {
 **Résumé de la pose du secret :**
   
 ```{r}
-T2_masq  %>% 
+T2_mask  %>% 
   purrr::imap_dfr(
     function(tab, nom){
       tab %>% 
@@ -1871,9 +1929,9 @@ T2_masq  %>%
 **Résumé de la pose du secret (tauargus) :**
 
 ```{r}
-T2_masq_tauargus <- readRDS("tauargus_files/p6ex3/T2_masq.rds")
+T2_mask_tauargus <- readRDS(paste0(method_folder,"/tauargus_files/p6ex3/T2_mask.rds"))
 
-T2_masq_tauargus  %>% 
+T2_mask_tauargus  %>% 
   purrr::imap_dfr(
     function(tab, nom){
       tab %>% 
@@ -1904,7 +1962,7 @@ T2_masq_tauargus  %>%
 **Concordance des marques entre tauargus-engine et tauargus**
   
 ```{r}
-if (setequal(T2_masq, T2_masq_tauargus)) {
+if (setequal(T2_mask, T2_mask_tauargus)) {
   cat("Résultats totalement identiques.")
 } else {
   cat("Résultats différents.")

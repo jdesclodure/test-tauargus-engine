@@ -1,0 +1,18 @@
+   <SEPARATOR> ","
+   <SAFE> "s"
+   <UNSAFE> "u"
+   <PROTECT> "p"
+ACTIVITY
+  <RECODEABLE>
+  <TOTCODE> "D_TO_M"
+  <HIERARCHICAL>
+  <HIERCODELIST> "Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_engine_files_windows\p6ex3\activity_DTM_unif.hrc"
+  <HIERLEADSTRING> "@"
+SIZE
+  <RECODEABLE>
+  <TOTCODE> "Total"
+TOT
+  <NUMERIC>
+  <DECIMALS> 4
+N_OBS
+  <FREQUENCY>

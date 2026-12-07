@@ -1,0 +1,38 @@
+07-déc.-2026 11:03:53 : Start of batch procedure; file: Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.arb
+07-déc.-2026 11:03:53 : <OPENTABLEDATA> "Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.tab"
+07-déc.-2026 11:03:53 : <OPENMETADATA> "Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.rda"
+07-déc.-2026 11:03:53 : <SPECIFYTABLE> "ACT""SIZE"|"VALUE"||
+07-déc.-2026 11:03:53 : <SAFETYRULE> MAN(10)
+07-déc.-2026 11:03:53 : <READTABLE> 1
+07-déc.-2026 11:03:53 : Tables have been read
+07-déc.-2026 11:03:53 : <APRIORI> "Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.hst",1,",",0,0
+07-déc.-2026 11:03:53 : Apriory file: Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.hst has been applied
+                       to table: ACT x SIZE | VALUE
+07-déc.-2026 11:03:53 : Apriori file Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.hst has been read
+07-déc.-2026 11:03:53 : <SUPPRESS> MOD(1,300,1,0,0)
+07-déc.-2026 11:03:53 : Start of the modular protection for table ACT x SIZE | VALUE
+07-déc.-2026 11:03:53 : End of modular protection. Time used 0 seconds
+                       Number of suppressions: 36
+07-déc.-2026 11:03:53 : <WRITETABLE> (1,4,,"Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.csv")
+07-déc.-2026 11:03:53 : Table: ACT x SIZE | VALUE has been written
+                       Output file name: Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.csv
+07-déc.-2026 11:03:53 : End of TauArgus run
+07-déc.-2026 11:17:48 : Start of batch procedure; file: Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.arb
+07-déc.-2026 11:17:48 : <OPENTABLEDATA> "Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.tab"
+07-déc.-2026 11:17:48 : <OPENMETADATA> "Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.rda"
+07-déc.-2026 11:17:48 : <SPECIFYTABLE> "ACT""SIZE"|"VALUE"||
+07-déc.-2026 11:17:48 : <SAFETYRULE> MAN(10)
+07-déc.-2026 11:17:48 : <READTABLE> 1
+07-déc.-2026 11:17:48 : Tables have been read
+07-déc.-2026 11:17:48 : <APRIORI> "Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.hst",1,",",0,0
+07-déc.-2026 11:17:48 : Apriory file: Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.hst has been applied
+                       to table: ACT x SIZE | VALUE
+07-déc.-2026 11:17:48 : Apriori file Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.hst has been read
+07-déc.-2026 11:17:48 : <SUPPRESS> MOD(1,300,1,0,0)
+07-déc.-2026 11:17:48 : Start of the modular protection for table ACT x SIZE | VALUE
+07-déc.-2026 11:17:48 : End of modular protection. Time used 0 seconds
+                       Number of suppressions: 36
+07-déc.-2026 11:17:48 : <WRITETABLE> (1,4,,"Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.csv")
+07-déc.-2026 11:17:48 : Table: ACT x SIZE | VALUE has been written
+                       Output file name: Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p3ex3\T2.csv
+07-déc.-2026 11:17:48 : End of TauArgus run

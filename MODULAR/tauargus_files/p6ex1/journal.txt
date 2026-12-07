@@ -1,0 +1,66 @@
+Start time: 2026-12-07  11:19:10
+-----------------------------------------
+Function called to protect the tables: tab_rtauargus2
+Interval Protection Level for primary secret cells: 10
+Interval Protection Level for other iterations: 0
+Nb of tables to treat:  3
+-----------------------------------------
+Tables to treat: sex_reg sex_pol pol_reg
+-----------------------------------------
+All explanatory variables: SEXE REGION POLL
+-----------------------------------------
+Initialisation work completed
+-----------------------------------------
+-----------------------------------------
+1 -Treatment of table sex_pol
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 2 ( 22.2 %)
+- secondary secret: 2 ( 22.2 %)
+- valid cells: 5 ( 55.6 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 0
+-----------------------------------------
+-----------------------------------------
+2 -Treatment of table pol_reg
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 1 ( 11.1 %)
+- secondary secret: 3 ( 33.3 %)
+- valid cells: 5 ( 55.6 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 0
+-----------------------------------------
+-----------------------------------------
+End of iterating after 1 iterations for sex_reg
+End of iterating after 1 iterations for sex_pol
+End of iterating after 1 iterations for pol_reg
+-----------------------------------------
+Final Summary
+-----------------------------------------
+Secreted cells counts per table
+-----------------------------------------
+---TAB  sex_reg  ---
+status nb_cells value pourc_cells pourc_value
+1 published 9 268 100 100
+2 total     9 268 100 100
+-----------------------------------------
+---TAB  sex_pol  ---
+status nb_cells value pourc_cells pourc_value
+1 primary suppr.   2  18  22.22   6.72
+2 secondary suppr. 2  49  22.22  18.28
+3 published        5 201  55.56  75.00
+4 total            9 268 100.00 100.00
+-----------------------------------------
+---TAB  pol_reg  ---
+status nb_cells value pourc_cells pourc_value
+1 primary suppr.   1  10  11.11   3.73
+2 secondary suppr. 3  57  33.33  21.27
+3 published        5 201  55.56  75.00
+4 total            9 268 100.00 100.00
+-----------------------------------------
+-----------------------------------------
+Common cells hit by the secret:
+-----------------------------------------
+End time:  2026-12-07  11:19:20
+-----------------------------------------

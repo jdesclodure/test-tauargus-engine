@@ -1,0 +1,15 @@
+   <SEPARATOR> ","
+   <SAFE> "s"
+   <UNSAFE> "u"
+   <PROTECT> "p"
+geo
+  <RECODEABLE>
+  <TOTCODE> "Pays"
+  <HIERARCHICAL>
+  <HIERCODELIST> "Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p5ex1\pays_TA_unif.hrc"
+  <HIERLEADSTRING> "@"
+freq
+  <FREQUENCY>
+freq.1
+  <NUMERIC>
+  <DECIMALS> 0

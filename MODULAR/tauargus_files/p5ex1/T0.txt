@@ -1,0 +1,19 @@
+07-déc.-2026 11:18:11 : Start of batch procedure; file: Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p5ex1\T0.arb
+07-déc.-2026 11:18:11 : <OPENTABLEDATA> "Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p5ex1\T0.tab"
+07-déc.-2026 11:18:11 : <OPENMETADATA> "Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p5ex1\T0.rda"
+07-déc.-2026 11:18:11 : <SPECIFYTABLE> "geo"|"freq"||
+07-déc.-2026 11:18:11 : <SAFETYRULE> MAN(10)
+07-déc.-2026 11:18:11 : <READTABLE> 1
+07-déc.-2026 11:18:12 : Tables have been read
+07-déc.-2026 11:18:12 : <APRIORI> "Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p5ex1\T0.hst",1,",",0,0
+07-déc.-2026 11:18:12 : Apriory file: Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p5ex1\T0.hst has been applied
+                       to table: geo | freq
+07-déc.-2026 11:18:12 : Apriori file Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p5ex1\T0.hst has been read
+07-déc.-2026 11:18:12 : <SUPPRESS> MOD(1,300,1,0,0)
+07-déc.-2026 11:18:12 : Start of the modular protection for table geo | freq
+07-déc.-2026 11:18:12 : End of modular protection. Time used 0 seconds
+                       Number of suppressions: 1
+07-déc.-2026 11:18:12 : <WRITETABLE> (1,4,,"Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p5ex1\T0.csv")
+07-déc.-2026 11:18:12 : Table: geo | freq has been written
+                       Output file name: Z:\confidentialite\divers\test-tauargus-engine\MODULAR\tauargus_files\p5ex1\T0.csv
+07-déc.-2026 11:18:12 : End of TauArgus run
