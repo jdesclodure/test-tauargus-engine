@@ -1,0 +1,15 @@
+   <SEPARATOR> ","
+   <SAFE> "s"
+   <UNSAFE> "u"
+   <PROTECT> "p"
+geo
+  <RECODEABLE>
+  <TOTCODE> "Pays"
+  <HIERARCHICAL>
+  <HIERCODELIST> "/home/onyxia/work/test-tauargus-engine/MODULAR/tauargus_engine_files_linux/p5ex1/pays_TA_unif.hrc"
+  <HIERLEADSTRING> "@"
+freq
+  <FREQUENCY>
+freq.1
+  <NUMERIC>
+  <DECIMALS> 0
