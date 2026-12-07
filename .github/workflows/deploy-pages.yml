@@ -62,7 +62,7 @@ jobs:
           Rscript -e 'install.packages(
             "https://github.com/trygu/rtauargus.native/releases/download/r-v0.8.7/rtauargus.native_1.3.6-0.8.7_r4.5.3_linux-x86_64.tar.gz",
             repos = NULL,
-            type = "binary"
+            type = "source"
           )'
 
       # Vérification des installations
