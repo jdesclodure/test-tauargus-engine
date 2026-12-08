@@ -1507,6 +1507,111 @@ if (file.exists(file)) {
 }
 ```
 
+**Audit des intervalles réalisés :**
+
+::: {.callout-note title="Audit des suppressions"}
+L'audit des intervalles réalisés vérifie que chaque cellule primaire
+supprimée est bien protégée par les suppressions effectuées : pour
+chaque cellule supprimée, il recalcule l'intervalle dans lequel la
+valeur vraie peut varier compte tenu des seules informations publiées,
+et le compare au niveau de protection exigé par la règle de secret
+(ici `MAN(10)`, soit 10% de la valeur de chaque côté). C'est le
+portage de l'audit « intervalle » de Tau-Argus (programme externe
+`intervalle.exe`) ; il est exécuté par le moteur natif via le solveur
+HiGHS, sans programme externe. Côté `Tau-Argus.exe`, la vérification
+équivalente nécessite `intervalle.exe`.
+:::
+
+```{r}
+# On rejoue la pose du secret du tableau T4 en remplaçant la sortie csv
+# par la sortie d'audit : <WRITETABLE> de type 5 avec l'option +AR.
+# La pose du secret rejouée est identique à celle de la section
+# précédente (le solveur MOD est déterministe).
+# L'audit n'est disponible qu'avec tauargus-engine ; côté Tau-Argus.exe
+# il faudrait le programme externe intervalle.exe.
+if (platform != "") {
+  batch_file <- file.path(folder, "p5ex3", "T4.arb")
+  audit_file <- file.path(folder, "p5ex3", "T4_audit.csv")
+  lines <- readLines(batch_file)
+  lines[grepl("^<WRITETABLE>", lines)] <-
+    sprintf('<WRITETABLE> (1,5,SO+AR+,"%s")', audit_file)
+  audit_batch <- file.path(folder, "p5ex3", "T4_audit.arb")
+  writeLines(lines, audit_batch)
+  run_arb(audit_batch, import = FALSE, is_tabular = TRUE, verbose = FALSE)
+}
+```
+
+```{r}
+# Synthèse de l'audit : une cellule primaire est mal protégée lorsque
+# l'intervalle réalisé ne couvre pas la protection exigée (ici 10%
+# de la valeur de part et d'autre).
+if (platform != "") {
+  T4_audit <- read.csv(audit_file, header = FALSE, sep = ";",
+    col.names = c("ACTIVITY", "NUTS", "SIZE", "VALUE", "FREQ", "cout",
+                  "Status", "lpl", "upl", "min_rea", "max_rea",
+                  "largeur", "pct_min", "pct_max", "pct_largeur"))
+  for (v in c("VALUE", "lpl", "upl", "min_rea", "max_rea")) {
+    T4_audit[[v]] <- as.numeric(T4_audit[[v]])
+  }
+
+  T4_insuffisantes <- T4_audit %>%
+    filter(Status == "U", upl > 0 | lpl > 0,
+           (max_rea - VALUE < upl) | (max_rea - min_rea < lpl)) %>%
+    mutate(
+      protection_requise = pmax(lpl, upl),
+      ecart_bas = VALUE - min_rea,
+      ecart_haut = max_rea - VALUE
+    )
+
+  T4_audit %>%
+    group_by(Status) %>%
+    summarise(n_cell = n()) %>%
+    flextable::flextable() |>
+    flextable::theme_zebra() |>
+    flextable::autofit() |>
+    flextable::align(align = 'center', part = 'header')
+}
+```
+
+```{r}
+# Cellules primaires dont l'intervalle réalisé est insuffisant
+if (platform != "") {
+  cat("Cellules primaires mal protégées :",
+      nrow(T4_insuffisantes), "sur",
+      sum(T4_audit$Status == "U"), "\n")
+
+  T4_insuffisantes %>%
+    select(ACTIVITY, NUTS, SIZE, VALUE, lpl, upl,
+           min_rea, max_rea, ecart_bas, ecart_haut) %>%
+    DT::datatable(
+      class = 'cell-border stripe',
+      rownames = FALSE,
+      filter = "top",
+      options = list(
+        pageLength = 15,
+        lengthMenu = c(15, 20, 50, 100),
+        initComplete = htmlwidgets::JS(
+          "function(settings, json) {",
+          "$('body').css({'font-family': 'Calibri'});",
+          "}"
+        ),
+        dom = 'tp'
+      )
+    )
+}
+```
+
+::: {.callout-important title="Cellules primaires insuffisamment protégées"}
+Sur ce tableau, la pose du secret laisse des cellules primaires dont
+l'intervalle réalisé est trop étroit : les cellules concernées sont
+concentrées sur les plus petites classes de taille (marges `tr3`,
+marges `Ensemble`), la borne haute réalisée s'écartant de moins de
+10% de la valeur. Le même constat vaut pour le masque produit par
+`Tau-Argus.exe` : les deux solveurs posent un secret secondaire
+insuffisant sur le même type de cellules (constat détaillé dans
+l'[issue 1](https://github.com/jdesclodure/test-tauargus-engine/issues/1)).
+:::
+
 # Protéger des tableaux liés (partie 6 formation nationale)
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
