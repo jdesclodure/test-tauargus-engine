@@ -1554,6 +1554,14 @@ if (platform != "") {
     T4_audit[[v]] <- as.numeric(T4_audit[[v]])
   }
 
+  # Insuffisance au sens de l'audit « intervalle » (intervalle.exe, porté
+  # dans le moteur) : le côté haut est comparé à upl comme écart de la
+  # borne supérieure réalisée à la valeur, et le côté bas est vérifié
+  # comme largeur de l'intervalle réalisé (max - min), pas comme couverture
+  # ponctuelle du point (VALUE - min) : c'est la sémantique de la formule
+  # du moteur, fidèle au programme historique. Une condition plus
+  # « intuitive » (VALUE - min_rea < lpl) marquerait des cellules
+  # supplémentaires que l'audit historique ne considère pas insuffisantes.
   T4_insuffisantes <- T4_audit %>%
     filter(Status == "U", upl > 0 | lpl > 0,
            (max_rea - VALUE < upl) | (max_rea - min_rea < lpl)) %>%
