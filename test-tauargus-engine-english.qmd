@@ -116,568 +116,47 @@ To test:
 The CLI (command line interface) is only available via pytauargus. pytauargus calls tauargus-engine through python code. So it is not necessarily meaningful to check a secret flagging in the command line that does not work with rtauargus-native (because pytauargus may have its own specific bugs).
 :::
 
-# Protecting simple tables (Part 3 of the national training)
+
+
+# Suppression method: `r method_folder` with `r suppress_method`
+
+## Protecting simple tables (Part 3 of the national training)
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
 load(file="data/data_pour_exo2.RData")
 ```
 
-## Example 1 - p3ex1
+### Example 1 - p3ex1
 
-**Table:**
-
-```{r}
-T0 <-
-  data.frame(
-    ACTIVITY = c("01","01","01","02","02","02","06","06","06","Total","Total","Total"),
-    SIZE = c("tr1","tr2","Total","tr1","tr2","Total","tr1","tr2","Total","tr1","tr2","Total"),
-    VALUE = c(100,50,150,30,20,50,60,40,100,190,110,300),
-    FREQ = c(10,5,15,2,5,7,8,6,14,20,16,36),
-    MAX = c(20,15,20,20,10,20,16,38,38,20,38,38)
-  )
-
-T0 |> print_dynamic_table()
-
+```{r, child="QMD/p3ex1_en.Rmd"}
 ```
 
-**Secret flagging:**
+### Example 2 - p3ex2
 
-```{r}
-T0_detect <- T0 %>% 
-  mutate(
-      is_secret_freq = FREQ > 0 & FREQ < 3,
-      is_secret_dom = (VALUE != 0) & (MAX > 0.85*VALUE)
-    ) %>% 
-  mutate(
-    is_secret_prim = is_secret_freq | is_secret_dom
-  )
-
-T0_mask <- tab_rtauargus(
-  T0_detect,
-  dir_name = paste0(folder, "/p3ex1"),
-  files_name = "T0",
-  explanatory_vars = c("ACTIVITY","SIZE"),
-  secret_var = "is_secret_prim",
-  value = "VALUE",
-  freq = "FREQ",
-  suppress = suppress_method,
-  totcode = c(ACTIVITY="Total",SIZE="Total"),
-  verbose = FALSE
-) %>% 
-  mutate(
-    statut_final = case_when(
-      is_secret_freq ~ "A",
-      is_secret_dom ~ "B",
-      TRUE ~ Status,
-    )
-  )
-
-write.csv(T0_mask, paste0(folder, "/p3ex1/T0_mask.csv"), row.names = FALSE)
-
-T0_mask |> print_dynamic_table()
-```
-
-**Secret flagging summary:**
-
-```{r}
-T0_mask %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(VALUE)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100,
-    pc_val_cell = val_cell/sum(val_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-**Secret flagging summary (tauargus):**
-
-```{r}
-T0_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p3ex1/T0_mask.csv"))
-
-T0_mask_tauargus  %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(VALUE)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100,
-    pc_val_cell = val_cell/sum(val_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-**Mask agreement between tauargus-engine and tauargus**
-
-```{r}
-if (isTRUE(all.equal(T0_mask_tauargus, T0_mask))) {
-  cat("Results are completely identical.")
-} else {
-  cat("Results differ.\nHere are the differing observations:\n")
-  
-  bind_rows(
-    anti_join(T0_mask_tauargus, T0_mask, by = join_by(ACTIVITY, SIZE, Status)) |>
-      mutate(source = "tauargus"),
-    anti_join(T0_mask, T0_mask_tauargus, by = join_by(ACTIVITY, SIZE, Status)) |>
-      mutate(source = "tauargus-engine")
-  ) |>
-    arrange(ACTIVITY, SIZE, source) |> 
-    print_dynamic_table()
-}
-```
-
-**Mask agreement between tauargus-engine-windows and tauargus-engine-linux**
-
-```{r}
-file <- paste0(method_folder,"/tauargus_engine_files_windows/p3ex1/T0_mask.csv")
-
-if (file.exists(file)) {
-  T0_mask_tauargus_engine_windows <- read.csv(file)
-  if (isTRUE(all.equal(T0_mask_tauargus_engine_windows, T0_mask))) {
-    cat("Results are completely identical.")
-  } else {
-    cat("Results differ.\nHere are the differing observations:\n")
-    
-    bind_rows(
-      anti_join(T0_mask_tauargus_engine_windows, T0_mask, by = join_by(ACTIVITY, SIZE, Status)) |>
-        mutate(source = "tauargus-engine-windows"),
-      anti_join(T0_mask, T0_mask_tauargus_engine_windows, by = join_by(ACTIVITY, SIZE, Status)) |>
-        mutate(source = "tauargus-engine-linux")
-    ) |>
-      arrange(ACTIVITY, SIZE, source) |> 
-      print_dynamic_table()
-  }
-}
-```
-
-
-## Example 2 - p3ex2
-
-**Table:**
-
-```{r}
-T1 |> print_dynamic_table()
-```
-
-**Secret flagging:**
-
-```{r, warning=FALSE}
-T1_detect <- T1 %>% 
-  mutate(
-      is_secret_freq = FREQ > 0 & FREQ < 3
-    ) %>% 
-  mutate(
-    is_secret_prim = is_secret_freq
-  )
-
-T1_mask <- tab_rtauargus(
-  T1_detect,
-  dir_name = paste0(folder, "/p3ex2"),
-  files_name = "T1",
-  explanatory_vars = c("ACT","SIZE"),
-  secret_var = "is_secret_prim", # one can also directly use is_secret_freq
-  value = "VALUE",
-  freq = "FREQ",
-  suppress = suppress_method,
-  totcode = c(ACT="Ensemble", SIZE="Ensemble"),
-  verbose = FALSE
-) %>% 
-  mutate(
-    statut_final = case_when(
-      is_secret_freq ~ "A",
-      TRUE ~ Status,
-    )
-  )
-
-write.csv(T1_mask, paste0(folder, "/p3ex2/T1_mask.csv"), row.names = FALSE)
-
-T1_mask |> print_dynamic_table()
-```
-
-**Secret flagging summary:**
-
-```{r}
-T1_mask  %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(VALUE)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100,
-    pc_val_cell = val_cell/sum(val_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-
-```
-
-**Secret flagging summary (tauargus):**
-
-```{r}
-T1_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p3ex2/T1_mask.csv"))
-
-T1_mask_tauargus  %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(VALUE)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100,
-    pc_val_cell = val_cell/sum(val_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-**Mask agreement between tauargus-engine and tauargus**
-
-```{r}
-if (isTRUE(all.equal(T1_mask_tauargus, T1_mask))) {
-  cat("Results are completely identical.")
-} else {
-  cat("Results differ.\nHere are the differing observations:\n")
-  
-  bind_rows(
-    anti_join(T1_mask_tauargus, T1_mask, by = join_by(ACT, SIZE, Status)) |>
-      mutate(source = "tauargus"),
-    anti_join(T1_mask, T1_mask_tauargus, by = join_by(ACT, SIZE, Status)) |>
-      mutate(source = "tauargus-engine")
-  ) |>
-    arrange(ACT, SIZE, source) |> 
-    print_dynamic_table()
-}
+```{r, child="QMD/p3ex2_en.Rmd"}
 ```
 
 ::: {.callout-important title="Different masks"}
 For this table, `tauargus-engine` produces slightly more secondary suppression.
 :::
 
-**Mask agreement between tauargus-engine-windows and tauargus-engine-linux**
+### Example 3 - p3ex3
 
-```{r}
-file <- paste0(method_folder,"/tauargus_engine_files_windows/p3ex2/T1_mask.csv")
-
-if (file.exists(file)) {
-  T1_mask_tauargus_engine_windows <- read.csv(file)
-  if (isTRUE(all.equal(T1_mask_tauargus_engine_windows, T1_mask))) {
-    cat("Results are completely identical.")
-  } else {
-    cat("Results differ.\nHere are the differing observations:\n")
-    
-    bind_rows(
-      anti_join(T1_mask_tauargus_engine_windows, T1_mask, by = join_by(ACT, SIZE, Status)) |>
-        mutate(source = "tauargus-engine-windows"),
-      anti_join(T1_mask, T1_mask_tauargus_engine_windows, by = join_by(ACT, SIZE, Status)) |>
-        mutate(source = "tauargus-engine-linux")
-    ) |>
-      arrange(ACT, SIZE, source) |> 
-      print_dynamic_table()
-  }
-}
-```
-
-
-## Example 3 - p3ex3
-
-**Table:**
-
-```{r}
-T2 |> print_dynamic_table()
-```
-
-**Secret flagging:**
-
-```{r}
-T2_detect <- T2 %>%
-  mutate(
-    is_secret_freq = FREQ > 0 & FREQ < 3,
-    is_secret_dom = (VALUE != 0) & (MAX > 0.85*VALUE)
-  ) %>% 
-  mutate(
-    is_secret_prim = is_secret_freq | is_secret_dom
-  )
-
-T2_mask <- tab_rtauargus(
-  T2_detect,
-  dir_name = paste0(folder, "/p3ex3"),
-  files_name = "T2",
-  explanatory_vars = c("ACT","SIZE"),
-  secret_var = "is_secret_prim",
-  value = "VALUE",
-  freq = "FREQ",
-  suppress = suppress_method,
-  totcode = c(ACT="Ensemble", SIZE="Ensemble"),
-  verbose = FALSE
-) %>% 
-  mutate(
-    statut_final = case_when(
-      is_secret_freq ~ "A",
-      is_secret_dom ~ "B",
-      TRUE ~ Status,
-    )
-  )
-
-write.csv(T2_mask, paste0(folder, "/p3ex3/T2_mask.csv"), row.names = FALSE)
-
-T2_mask |> print_dynamic_table()
-```
-
-**Secret flagging summary:**
-
-```{r}
-T2_mask  %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(VALUE)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100,
-    pc_val_cell = val_cell/sum(val_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-**Secret flagging summary (tauargus):**
-
-```{r}
-T2_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p3ex3/T2_mask.csv"))
-
-T2_mask_tauargus  %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(VALUE)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100,
-    pc_val_cell = val_cell/sum(val_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-**Mask agreement between tauargus-engine and tauargus**
-
-```{r}
-if (isTRUE(all.equal(T2_mask_tauargus, T2_mask))) {
-  cat("Results are completely identical.")
-} else {
-  cat("Results differ.\nHere are the differing observations:\n")
-  
-  bind_rows(
-    anti_join(T2_mask_tauargus, T2_mask, by = join_by(ACT, SIZE, Status)) |>
-      mutate(source = "tauargus"),
-    anti_join(T2_mask, T2_mask_tauargus, by = join_by(ACT, SIZE, Status)) |>
-      mutate(source = "tauargus-engine")
-  ) |>
-    arrange(ACT, SIZE, source) |> 
-    print_dynamic_table()
-}
+```{r, child="QMD/p3ex3_en.Rmd"}
 ```
 
 ::: {.callout-important title="Different masks"}
 For this table, `tauargus-engine` produces slightly more secondary suppression.
 :::
 
-**Mask agreement between tauargus-engine-windows and tauargus-engine-linux**
-  
-```{r}
-file <- paste0(method_folder,"/tauargus_engine_files_windows/p3ex3/T2_mask.csv")
+### Example 4 - p3ex4 (bonus)
 
-if (file.exists(file)) {
-  T2_mask_tauargus_engine_windows <- read.csv(file)
-  if (isTRUE(all.equal(T2_mask_tauargus_engine_windows, T2_mask))) {
-    cat("Results are completely identical.")
-  } else {
-    cat("Results differ.\nHere are the differing observations:\n")
-    
-    bind_rows(
-      anti_join(T2_mask_tauargus_engine_windows, T2_mask, by = join_by(ACT, SIZE, Status)) |>
-        mutate(source = "tauargus-engine-windows"),
-      anti_join(T2_mask, T2_mask_tauargus_engine_windows, by = join_by(ACT, SIZE, Status)) |>
-        mutate(source = "tauargus-engine-linux")
-    ) |>
-      arrange(ACT, SIZE, source) |> 
-      print_dynamic_table()
-  }
-}
-```
-
-## Example 4 - p3ex4 (bonus)
-
-::: {.callout-tip title="Error with the previous version of tauargus-engine"}
-**Bug fixed after the email sent to Trygve**
-
-Error: `Error: Tau-Argus native error: AHiTaS failed (code 7002: JJ-routines: error in LPSOLVER)`.
-
-The error seems to be related to the presence of a cell with a zero value and a base frequency of 1 (primary frequency secret).
-:::
-
-**Table:**
-
-```{r}
-T3 |> print_dynamic_table()
-```
-
-**Secret flagging:**
-
-```{r}
-T3_detect <- T3 %>%
-  mutate(
-    is_secret_freq = FREQ > 0 & FREQ < 3,
-    is_secret_dom = (VALUE != 0) & (MAX > 0.85*VALUE)
-  ) %>% 
-  mutate(
-    is_secret_prim = is_secret_freq
-  )
-
-T3_mask <- tryCatch(
-  {
-    tab_rtauargus(
-      T3_detect,
-      dir_name = paste0(folder, "/p3ex4"),
-      files_name = "T3",
-      explanatory_vars = c("ACT", "SIZE", "CJ"),
-      secret_var = "is_secret_prim",
-      value = "VALUE",
-      freq = "FREQ",
-      suppress = suppress_method,
-      totcode = c(ACT = "Ensemble", SIZE = "Ensemble", CJ = "Ensemble"),
-      verbose = FALSE
-    ) %>%
-      mutate(
-        statut_final = case_when(
-          is_secret_freq ~ "A",
-          is_secret_dom ~ "B",
-          TRUE ~ Status
-        )
-      )
-  },
-  error = function(e) {
-    message("Error while running T3_mask: ", conditionMessage(e))
-    NULL
-  }
-)
-
-if (!is.null(T3_mask)) {
-  write.csv(
-    T3_mask,
-    paste0(folder, "/p3ex4/T3_mask.csv"),
-    row.names = FALSE
-  )
-}
-
-```
-
-**Secret flagging summary:**
-
-```{r}
-T3_mask  %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(VALUE)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100,
-    pc_val_cell = val_cell/sum(val_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-**Secret flagging summary (tauargus):**
-
-```{r}
-T3_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p3ex4/T3_mask.csv"))
-
-T3_mask_tauargus  %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(VALUE)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100,
-    pc_val_cell = val_cell/sum(val_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-**Mask agreement between tauargus-engine and tauargus**
-
-```{r}
-if (isTRUE(all.equal(T3_mask_tauargus, T3_mask))) {
-cat("Results are completely identical.")
-} else {
-cat("Results differ.\nHere are the differing observations:\n")
-
-bind_rows(
-  anti_join(T3_mask_tauargus, T3_mask, by = join_by(ACT, SIZE, CJ, Status)) |>
-    mutate(source = "tauargus"),
-  anti_join(T3_mask, T3_mask_tauargus, by = join_by(ACT, SIZE, CJ,Status)) |>
-    mutate(source = "tauargus-engine")
-) |>
-  arrange(ACT, SIZE, CJ, source) |> 
-  print_dynamic_table()
-}
+```{r, child="QMD/p3ex4_en.Rmd"}
 ```
 
 ::: {.callout-important title="Different masks"}
 For this table, `tauargus-engine` produces slightly more secondary suppression.
 :::
-
-**Mask agreement between tauargus-engine-windows and tauargus-engine-linux**
-  
-```{r}
-file <- paste0(method_folder,"/tauargus_engine_files_windows/p3ex4/T3_mask.csv")
-
-if (file.exists(file)) {
-  T3_mask_tauargus_engine_windows <- read.csv(file)
-  if (isTRUE(all.equal(T3_mask_tauargus_engine_windows, T3_mask))) {
-  cat("Results are completely identical.")
-  } else {
-  cat("Results differ.\nHere are the differing observations:\n")
-  
-  bind_rows(
-    anti_join(T3_mask_tauargus_engine_windows, T3_mask, by = join_by(ACT, SIZE, CJ, Status)) |>
-      mutate(source = "tauargus-engine-windows"),
-    anti_join(T3_mask, T3_mask_tauargus_engine_windows, by = join_by(ACT, SIZE, CJ,Status)) |>
-      mutate(source = "tauargus-engine-linux")
-  ) |>
-    arrange(ACT, SIZE, CJ, source) |> 
-    print_dynamic_table()
-  }
-}
-```
-
 
 # Protecting hierarchical tables (Part 5 of the national training)
 
@@ -685,566 +164,23 @@ if (file.exists(file)) {
 load(file="data/data_pour_exo4.RData")
 ```
 
-## Example 1 - p5ex1
+### Example 1 - p5ex1
 
-::: {.callout-tip title="Error with the previous version of tauargus-engine"}
-**Bug fixed after the email sent to Trygve**
-
-Error: `Error: Tau-Argus native error: AHiTaS failed (code 5006: HiTaS: no variables found)`.
-
-:::
-
-**Table:**
-
-```{r}
-T0 <- data.frame(
-  geo = c("Pays","Nord","Ouest","Est","Sud",paste0("N",1:3),paste0("O",1:4),paste0("E",1:3), paste0("S",1:2)),
-  freq = c(400, 46, 191, 80, 83, 21, 2, 23, 32, 54, 67, 38, 27, 41, 12, 44, 39)
-)
-T0 |> print_dynamic_table()
+```{r, child="QMD/p5ex1_en.Rmd"}
 ```
 
-**Secret flagging:**
+### Example 2 - p5ex2
 
-```{r}
-T0_detect <- T0 %>% 
-  mutate(
-      is_secret_freq = freq > 0 & freq < 3
-    )
-
-geo_hrc <- write_hrc2(
-  data.frame(
-    region = c(
-      rep("Nord", 3),
-      rep("Ouest", 4),
-      rep("Est", 3),
-      rep("Sud", 2)
-    ),
-    departement = c(
-      "N1", "N2", "N3",
-      "O1", "O2", "O3", "O4",
-      "E1", "E2", "E3",
-      "S1", "S2"
-    )
-  ), 
-  file_name = paste0(folder, "/p5ex1","/pays_TA.hrc")
-)
-
-T0_mask <- tryCatch(
-  {
-    tab_rtauargus(
-      T0_detect,
-      dir_name = paste0(folder, "/p5ex1"),
-      files_name = "T0",
-      explanatory_vars = "geo",
-      hrc = c(geo = geo_hrc),
-      secret_var = "is_secret_freq",
-      value = "freq",
-      suppress = suppress_method,
-      totcode = c(geo = "Pays"),
-      verbose = FALSE
-    ) %>% 
-    mutate(
-      statut_final = case_when(
-        is_secret_freq ~ "A",
-        TRUE ~ Status,
-      )
-    )
-  },
-  error = function(e) {
-    message("Error while running T0_mask: ", conditionMessage(e))
-    NULL
-  }
-)
-
-if (!is.null(T0_mask)) {
-  write.csv(
-    T0_mask,
-    paste0(folder, "/p5ex1/T0_mask.csv"),
-    row.names = FALSE
-  )
-}
-
-```
-
-
-
-
-**Secret flagging summary:**
-
-```{r}
-T0_mask %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(freq)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-**Secret flagging summary (tauargus):**
-
-```{r}
-T0_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p5ex1/T0_mask.csv")) %>% 
-    mutate(
-      statut_final = case_when(
-        is_secret_freq ~ "A",
-        TRUE ~ Status,
-      )
-    )
-
-T0_mask_tauargus  %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(freq)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-**Mask agreement between tauargus-engine and tauargus**
-
-```{r}
-if (isTRUE(all.equal(T0_mask_tauargus, T0_mask))) {
-  cat("Results are completely identical.")
-} else {
-  cat("Results differ.\nHere are the differing observations:\n")
-  
-  bind_rows(
-    anti_join(T0_mask_tauargus, T0_mask, by = join_by(geo, Status)) |>
-      mutate(source = "tauargus"),
-    anti_join(T0_mask, T0_mask_tauargus, by = join_by(geo, Status)) |>
-      mutate(source = "tauargus-engine")
-  ) |>
-    arrange(geo, source) |> 
-    print_dynamic_table()
-}
-```
-
-
-**Mask agreement between tauargus-engine-windows and tauargus-engine-linux**
-  
-```{r}
-file <- paste0(method_folder,"/tauargus_engine_files_windows/p5ex1/T0_mask.csv")
-
-if (file.exists(file)) {
-  T0_mask_tauargus_engine_windows <- read.csv(file)
-  if (isTRUE(all.equal(T0_mask_tauargus_engine_windows, T0_mask))) {
-    cat("Results are completely identical.")
-  } else {
-    cat("Results differ.\nHere are the differing observations:\n")
-    
-    bind_rows(
-      anti_join(T0_mask_tauargus_engine_windows, T0_mask, by = join_by(geo, Status)) |>
-        mutate(source = "tauargus-engine-windows"),
-      anti_join(T0_mask, T0_mask_tauargus_engine_windows, by = join_by(geo, Status)) |>
-        mutate(source = "tauargus-engine-linux")
-    ) |>
-      arrange(geo, source) |> 
-      print_dynamic_table()
-  }
-}
-```
-
-## Example 2 - p5ex2
-
-::: {.callout-tip title="Error with the previous version of tauargus-engine"}
-**Bug fixed after the email sent to Trygve**
-
-Error: `Error: Tau-Argus native error: AHiTaS failed (code 5009: Problem may be infeasible: lower- and upperbound both equal infinity)`.
-
-:::
-
-**Table:**
-
-```{r}
-T1 |> print_dynamic_table()
-```
-
-**Secret flagging:**
-
-```{r}
-act_hrc_file <- write_hrc2(activity_corr_table, file_name = paste0(folder, "/p5ex2","/activity.hrc"))
-
-T1_detect <- T1 %>%
-  mutate(
-    is_secret_freq = FREQ > 0 & FREQ < 3,
-    is_secret_dom = (VALUE != 0) & (MAX > 0.85*VALUE)
-  ) %>% 
-  mutate(
-    is_secret_prim = is_secret_freq | is_secret_dom
-  )
-
-T1_mask <- tryCatch(
-  {
-    tab_rtauargus(
-      T1_detect,
-      dir_name = paste0(folder, "/p5ex2"),
-      files_name = "T1",
-      explanatory_vars = c("ACT", "SIZE"),
-      hrc = c(ACT = act_hrc_file),
-      secret_var = "is_secret_prim",
-      value = "VALUE",
-      freq = "FREQ",
-      suppress = suppress_method,
-      totcode = c(ACT = "Ensemble", SIZE = "Ensemble"),
-      verbose = FALSE
-    ) %>%
-      mutate(
-        statut_final = case_when(
-          is_secret_freq ~ "A",
-          is_secret_dom ~ "B",
-          TRUE ~ Status
-        )
-      )
-  },
-  error = function(e) {
-    message("Error while running T1_mask: ", conditionMessage(e))
-    NULL
-  }
-)
-
-if (!is.null(T1_mask)) {
-  write.csv(
-    T1_mask,
-    paste0(folder, "/p5ex2/T1_mask.csv"),
-    row.names = FALSE
-  )
-}
-```
-
-**Secret flagging summary:**
-
-```{r}
-T1_mask  %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(VALUE)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100,
-    pc_val_cell = val_cell/sum(val_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-
-```
-
-**Secret flagging summary (tauargus):**
-
-```{r}
-T1_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p5ex2/T1_mask.csv"))
-
-T1_mask_tauargus  %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(VALUE)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100,
-    pc_val_cell = val_cell/sum(val_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-**Mask agreement between tauargus-engine and tauargus**
-
-```{r}
-if (isTRUE(all.equal(T1_mask_tauargus, T1_mask))) {
-  cat("Results are completely identical.")
-} else {
-  cat("Results differ.\nHere are the differing observations:\n")
-  
-  bind_rows(
-    anti_join(T1_mask_tauargus, T1_mask, by = join_by(ACT, SIZE, Status)) |>
-      mutate(source = "tauargus"),
-    anti_join(T1_mask, T1_mask_tauargus, by = join_by(ACT, SIZE, Status)) |>
-      mutate(source = "tauargus-engine")
-  ) |>
-    arrange(ACT, SIZE, source) |> 
-    print_dynamic_table()
-}
+```{r, child="QMD/p5ex2_en.Rmd"}
 ```
 
 ::: {.callout-important title="Different masks"}
 For this table, `tauargus-engine` produces slightly more secondary suppression.
 :::
 
-**Mask agreement between tauargus-engine-windows and tauargus-engine-linux**
-  
-```{r}
-file <- paste0(method_folder,"/tauargus_engine_files_windows/p5ex2/T1_mask.csv")
+### Example 3 - p5ex3
 
-if (file.exists(file)) {
-  T1_mask_tauargus_engine_windows <- read.csv(file)
-  if (isTRUE(all.equal(T1_mask_tauargus_engine_windows, T1_mask))) {
-  cat("Results are completely identical.")
-  } else {
-  cat("Results differ.\nHere are the differing observations:\n")
-  
-  bind_rows(
-    anti_join(T1_mask_tauargus_engine_windows, T1_mask, by = join_by(ACT, SIZE, Status)) |>
-      mutate(source = "tauargus-engine-windows"),
-    anti_join(T1_mask, T1_mask_tauargus_engine_windows, by = join_by(ACT, SIZE, Status)) |>
-      mutate(source = "tauargus-engine-linux")
-  ) |>
-    arrange(ACT, SIZE, source) |> 
-    print_dynamic_table()
-  }
-}
-```
-
-## Example 3 - p5ex3
-
-**Table:**
-
-```{r}
-T4 |> print_dynamic_table()
-```
-
-**Secret flagging:**
-
-```{r}
-act_hrc_file <- write_hrc2(activity_corr_table, file_name = paste0(folder, "/p5ex3","/activity.hrc"))
-
-nuts_hrc_file <- nuts23_fr_corr_table %>% 
-  filter(NUTS2 %in% c("FR41","FR42","FR43")) %>% 
-  write_hrc2(file_name = paste0(folder, "/p5ex3","/nuts23_est.hrc"))
-
-T4_detect <- T4 %>%
-  mutate(
-    is_secret_freq = FREQ > 0 & FREQ < 3,
-    is_secret_dom = (VALUE != 0) & (MAX > 0.85*VALUE)
-  ) %>% 
-  mutate(
-    is_secret_prim = is_secret_freq | is_secret_dom
-  )
-
-T4_mask <- tryCatch(
-  {
-    tab_rtauargus(
-      T4_detect,
-      dir_name = paste0(folder, "/p5ex3"),
-      files_name = "T4",
-      explanatory_vars = c("ACTIVITY", "NUTS", "SIZE"),
-      hrc = list(ACTIVITY = act_hrc_file, NUTS = nuts_hrc_file),
-      secret_var = "is_secret_prim",
-      value = "VALUE",
-      freq = "FREQ",
-      maxscore = "MAX",
-      suppress = suppress_method,
-      totcode = c(ACTIVITY = "Ensemble", NUTS = "EST", SIZE = "Ensemble"),
-      verbose = FALSE
-    ) %>%
-      mutate(
-        statut_final = case_when(
-          is_secret_freq ~ "A",
-          is_secret_dom ~ "B",
-          TRUE ~ Status
-        )
-      )
-  },
-  error = function(e) {
-    message("Error while running T4_mask: ", conditionMessage(e))
-    NULL
-  }
-)
-
-if (!is.null(T4_mask)) {
-  write.csv(
-    T4_mask,
-    paste0(folder, "/p5ex3/T4_mask.csv"),
-    row.names = FALSE
-  )
-}
-
-```
-
-**Secret flagging summary:**
-
-```{r}
-T4_mask  %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(VALUE)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100,
-    pc_val_cell = val_cell/sum(val_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-**Secret flagging summary (tauargus):**
-
-```{r}
-T4_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p5ex3/T4_mask.csv"))
-
-T4_mask_tauargus  %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(VALUE)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100,
-    pc_val_cell = val_cell/sum(val_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-**Mask agreement between tauargus-engine and tauargus**
-
-```{r}
-if (isTRUE(all.equal(T4_mask_tauargus, T4_mask))) {
-cat("Results are completely identical.")
-} else {
-cat("Results differ.\nHere are the differing observations:\n")
-
-bind_rows(
-  anti_join(T4_mask_tauargus, T4_mask, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
-    mutate(source = "tauargus"),
-  anti_join(T4_mask, T4_mask_tauargus, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
-    mutate(source = "tauargus-engine")
-) |>
-  arrange(ACTIVITY, NUTS, SIZE, source) |> 
-  print_dynamic_table()
-}
-```
-
-
-::: {.callout-important title="Different masks"}
-For this table, `tauargus` produces slightly more secondary suppression.
-:::
-
-**Mask agreement between tauargus-engine-windows and tauargus-engine-linux**
-  
-```{r}
-file <- paste0(method_folder,"/tauargus_engine_files_windows/p5ex3/T4_mask.csv")
-
-if (file.exists(file)) {
-  T4_mask_tauargus_engine_windows <- read.csv(file)
-  if (isTRUE(all.equal(T4_mask_tauargus_engine_windows, T4_mask))) {
-  cat("Results are completely identical.")
-  } else {
-  cat("Results differ.\nHere are the differing observations:\n")
-  
-  bind_rows(
-    anti_join(T4_mask_tauargus_engine_windows, T4_mask, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
-      mutate(source = "tauargus-engine-windows"),
-    anti_join(T4_mask, T4_mask_tauargus_engine_windows, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
-      mutate(source = "tauargus-engine-linux")
-  ) |>
-    arrange(ACTIVITY, NUTS, SIZE, source)  |> 
-    print_dynamic_table()
-  }
-}
-```
-
-**Audit of the protection intervals performed:**
-
-::: {.callout-note title="Suppression audit"}
-The audit of the protection intervals checks that every primary
-suppressed cell is properly protected by the suppressions applied: for
-each suppressed cell, it recomputes the interval within which the true
-value may vary given only the published information, and compares it
-with the level of protection required by the secret rule (here
-`MAN(10)`, i.e. 10% of the value on either side). This is the port of
-the Tau-Argus "interval" audit (external program `intervalle.exe`); it
-is executed by the native engine via the HiGHS solver, without any
-external program. On the `Tau-Argus.exe` side, the equivalent check
-requires `intervalle.exe`.
-:::
-
-```{r}
-# Re-run the secret flagging of table T4 by replacing the csv output
-# with the audit output: a type 5 <WRITETABLE> with the +AR option.
-# The secret flagging re-run here is identical to the one in the
-# previous section (the MOD solver is deterministic).
-# The audit is only available with tauargus-engine; on the Tau-Argus.exe
-# side, the external program intervalle.exe would be required.
-if (platform != "") {
-  batch_file <- file.path(folder, "p5ex3", "T4.arb")
-  audit_file <- file.path(folder, "p5ex3", "T4_audit.csv")
-  lines <- readLines(batch_file)
-  lines[grepl("^<WRITETABLE>", lines)] <-
-    sprintf('<WRITETABLE> (1,5,SO+AR+,"%s")', audit_file)
-  audit_batch <- file.path(folder, "p5ex3", "T4_audit.arb")
-  writeLines(lines, audit_batch)
-  run_arb(audit_batch, import = FALSE, is_tabular = TRUE, verbose = FALSE)
-}
-```
-
-```{r}
-# Summary of the audit: a primary cell is inadequately protected when
-# the realized interval does not cover the required protection (here 10%
-# of the value on either side).
-if (platform != "") {
-  T4_audit <- read.csv(audit_file, header = FALSE, sep = ";",
-    col.names = c("ACTIVITY", "NUTS", "SIZE", "VALUE", "FREQ", "cost",
-                  "Status", "lpl", "upl", "min_rea", "max_rea",
-                  "width", "pct_min", "pct_max", "pct_width"))
-  for (v in c("VALUE", "lpl", "upl", "min_rea", "max_rea")) {
-    T4_audit[[v]] <- as.numeric(T4_audit[[v]])
-  }
-
-  T4_insufficient <- T4_audit %>%
-    filter(Status == "U", upl > 0 | lpl > 0,
-           (max_rea - VALUE < upl) | (max_rea - min_rea < lpl)) %>%
-    mutate(
-      required_protection = pmax(lpl, upl),
-      lower_gap = VALUE - min_rea,
-      upper_gap = max_rea - VALUE
-    )
-
-  T4_audit %>%
-    group_by(Status) %>%
-    summarise(n_cell = n()) %>%
-    flextable::flextable() |>
-    flextable::theme_zebra() |>
-    flextable::autofit() |>
-    flextable::align(align = 'center', part = 'header')
-}
-```
-
-```{r}
-# Primary cells whose realized interval is insufficient
-if (platform != "") {
-  cat("Inadequately protected primary cells:",
-      nrow(T4_insufficient), "out of",
-      sum(T4_audit$Status == "U"), "\n")
-
-  T4_insufficient %>%
-    select(ACTIVITY, NUTS, SIZE, VALUE, lpl, upl,
-           min_rea, max_rea, lower_gap, upper_gap) |> 
-    print_dynamic_table()
-}
+```{r, child="QMD/p5ex3_en.Rmd"}
 ```
 
 ::: {.callout-important title="Inadequately protected primary cells"}
@@ -1258,645 +194,117 @@ on the same type of cells (detailed in
 [issue 1](https://github.com/jdesclodure/test-tauargus-engine/issues/1)).
 :::
 
+::: {.callout-important title="Different masks"}
+For this table, `tauargus` produces slightly more secondary suppression.
+:::
+
 # Protecting related tables (Part 6 of the national training)
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
 load(file="data/data_pour_exo5.RData")
 ```
 
+### Example 1 - p6ex1
 
-## Example 1 - p6ex1
-
-**Tables:**
-
-`T0_1`: the sex of its manager and the region of the establishment
-
-
-```{r}
-T0_1 %>% 
-  select(-VALUE) %>%
-  tidyr::pivot_wider(names_from = SEXE, values_from = FREQ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
+```{r, child="QMD/p6ex1_en.Rmd"}
 ```
 
-`T0_2`: the sex of its manager and whether the activity is polluting, or the activity name of the company
+### Example 2 - p6ex2
 
-
-```{r}
-T0_2 %>% 
-  select(-VALUE) %>%
-  tidyr::pivot_wider(names_from = POLL, values_from = FREQ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-`T0_3`: whether the activity is polluting, or the activity name of the company, and the region of the establishment
-
-```{r}
-T0_3 %>%
-  select(-VALUE) %>%
-  tidyr::pivot_wider(names_from = POLL, values_from = FREQ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
+```{r, child="QMD/p6ex2_en.Rmd"}
 ```
 
 
-**Secret flagging:**
+### Example 3 - p6ex3
 
-```{r}
-
-liste_tabs_exemple <- list(
-  sex_reg = T0_1,
-  sex_pol = T0_2, 
-  pol_reg = T0_3
-)
-
-liste_vars_exemple <- list(
-  sex_reg = c("SEXE","REGION"),
-  sex_pol = c("SEXE","POLL"),
-  pol_reg = c("POLL","REGION")
-)
-
-liste_vars_exemple <- purrr::map(
-  liste_tabs_exemple,
-  function(tab) names(tab)[1:2]
-)
-
-liste_tabs_exemple <- purrr::map(
-  liste_tabs_exemple,
-  function(tab){
-    tab %>% 
-      mutate(
-        is_secret_freq = FREQ > 0 & FREQ < 11
-      )
-  }
-)
-
-T0_mask <- tryCatch(
-  {
-    tab_multi_manager(
-      list_tables = liste_tabs_exemple,
-      list_explanatory_vars = liste_vars_exemple,
-      dir_name = paste0(folder, "/p6ex1/"),
-      totcode = "TOT",
-      value = "VALUE",
-      freq = "FREQ",
-      secret_var = "is_secret_freq",
-      suppress = suppress_method
-    ) %>% 
-    purrr::map(
-      function(tab){
-        tab %>% 
-          rename_with(~"is_secret_final", last_col()) %>% 
-          mutate(
-            statut_final = case_when(
-              is_secret_freq ~ "A",
-              is_secret_final ~ "D",
-              TRUE ~ "V"
-            )
-          )
-      }
-    )
-  },
-  error = function(e) {
-    message("Error while running T0_mask: ", conditionMessage(e))
-    NULL
-  }
-)
-
-if (!is.null(T0_mask)) {
-  saveRDS(T0_mask, paste0(folder, "/p6ex1/T0_mask.rds"))
-}
-
+```{r, child="QMD/p6ex3_en.Rmd"}
 ```
 
 
-
-
-**Secret flagging summary:**
-
 ```{r}
-T0_mask %>% 
-  purrr::imap_dfr(
-    function(tab, nom){
-      tab %>% 
-        count(statut_final) %>% 
-        mutate(
-          part = n/sum(n)*100,
-          table = nom
-        ) %>% 
-        relocate(table)
-    }
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
+#| echo: false
+#| code-fold: false
+method_folder <- "OPTIMAL"
+suppress_method <- "OPT(1,1000)"
 
-**Secret flagging summary (tauargus):**
-
-```{r}
-T0_mask_tauargus <- readRDS(paste0(method_folder,"/tauargus_files/p6ex1/T0_mask.rds"))
-
-T0_mask_tauargus %>% 
-  purrr::imap_dfr(
-    function(tab, nom){
-      tab %>% 
-        count(statut_final) %>% 
-        mutate(
-          part = n/sum(n)*100,
-          table = nom
-        ) %>% 
-        relocate(table)
-    }
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-**Mask agreement between tauargus-engine and tauargus**
-
-```{r}
-if (setequal(T0_mask, T0_mask_tauargus)) {
-  cat("Results are completely identical.")
+if (platform == "") {
+  folder <- paste0(method_folder, "/tauargus_files", platform)
 } else {
-  cat("Results differ.\nHere are the differing observations:\n")
+  folder <- paste0(method_folder, "/tauargus_engine_files", platform)
 }
 ```
 
-**Mask agreement between tauargus-engine-windows and tauargus-engine-linux**
-  
-```{r}
-file <- paste0(method_folder,"/tauargus_engine_files_windows/p6ex1/T0_mask.rds")
+# Suppression method: `r method_folder` with `r suppress_method`
 
-if (file.exists(file)) {
-  T0_mask_tauargus_engine_windows <- readRDS(file)
-  if (setequal(T0_mask, T0_mask_tauargus_engine_windows)) {
-    cat("Results are completely identical.")
-  } else {
-    cat("Results differ.")
-  }
-}
+## Protecting simple tables (Part 3 of the national training)
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+load(file="data/data_pour_exo2.RData")
+```
+
+### Example 1 - p3ex1
+
+```{r, child="QMD/p3ex1_en.Rmd"}
+```
+
+### Example 2 - p3ex2
+
+```{r, child="QMD/p3ex2_en.Rmd"}
 ```
 
 
-## Example 2 - p6ex2
+### Example 3 - p3ex3
 
-**Tables:**
-
-::: panel-tabset
-
-### turnover_act_size
-```{r}
-data(activity_corr_table)
-data(nuts23_fr_corr_table)
-
-turnover_act_size |> print_dynamic_table()
-```
-
-### turnover_act_cj
-
-```{r}
-turnover_act_cj |> print_dynamic_table()
-```
-
-### turnover_nuts_size
-```{r}
-turnover_nuts_size |> print_dynamic_table()
-```
-
-### turnover_nuts_cj
-```{r}
-turnover_nuts_cj |> print_dynamic_table()
-```
-:::
-
-**Secret flagging:**
-
-```{r}
-act_hrc_file <- write_hrc2(activity_corr_table, file_name = paste0(folder, "/p6ex2","/activity.hrc"))
-
-nuts_hrc_file <- nuts23_fr_corr_table %>% 
-  write_hrc2(file_name = paste0(folder, "/p6ex2","/nuts23.hrc"))
-
-liste_4tabs <- list(
-  act_size = turnover_act_size,
-  act_cj = turnover_act_cj,
-  nuts_size = turnover_nuts_size,
-  nuts_cj = turnover_nuts_cj
-)
-
-liste_vars_4tabs <- purrr::map(
-  liste_4tabs,
-  function(data) colnames(data)[1:2]
-)
-
-liste_4tabs <- liste_4tabs %>%
-  purrr::map(
-    function(df){
-      df %>%
-        mutate(
-          is_secret_freq = N_OBS > 0 & N_OBS < 3,
-          is_secret_dom = (MAX != 0) & (MAX > TOT*0.85),
-          is_secret_prim = is_secret_freq | is_secret_dom
-        )
-    }
-  )
-
-T1_mask <- tryCatch(
-  {
-    tab_multi_manager(
-      list_tables = liste_4tabs,
-      list_explanatory_vars = liste_vars_4tabs,
-      dir_name = paste0(folder, "/p6ex2/"),
-      hrc = list(ACTIVITY = act_hrc_file, NUTS = nuts_hrc_file),
-      totcode = "Total",
-      value = "TOT",
-      freq = "N_OBS",
-      secret_var = "is_secret_prim",
-      suppress = suppress_method
-    ) %>% 
-    purrr::map(
-      function(tab){
-        tab %>% 
-          rename_with(~"is_secret_final", last_col()) %>% 
-          mutate(
-            statut_final = case_when(
-              is_secret_freq ~ "A",
-              is_secret_dom ~ "B",
-              is_secret_final ~"D",
-              TRUE ~ "V"
-            )
-          )
-      }
-    )
-  },
-  error = function(e) {
-    message("Error while running T1_mask: ", conditionMessage(e))
-    NULL
-  }
-)
-
-if (!is.null(T1_mask)) {
-  saveRDS(T1_mask, paste0(folder, "/p6ex2/T1_mask.rds"))
-}
-
+```{r, child="QMD/p3ex3_en.Rmd"}
 ```
 
 
+### Example 4 - p3ex4 (bonus)
 
-
-**Secret flagging summary:**
-
-```{r}
-T1_mask  %>% 
-  purrr::imap_dfr(
-    function(tab, nom){
-      tab %>% 
-        group_by(statut_final) %>% 
-        summarise(
-          n_cell = n(),
-          freq_cell = sum(N_OBS),
-          val_cell = sum(TOT)
-        ) %>% 
-        mutate(
-          across(
-            all_of(ends_with("_cell")),
-            ~./sum(.)*100,
-            .names = "{.col}_pc"
-          )
-        ) %>% 
-        mutate(table = nom) %>%
-        relocate(table)
-    }
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-**Secret flagging summary (tauargus):**
-
-```{r}
-T1_mask_tauargus <- readRDS(paste0(method_folder,"/tauargus_files/p6ex2/T1_mask.rds"))
-
-T1_mask_tauargus  %>% 
-  purrr::imap_dfr(
-    function(tab, nom){
-      tab %>% 
-        group_by(statut_final) %>% 
-        summarise(
-          n_cell = n(),
-          freq_cell = sum(N_OBS),
-          val_cell = sum(TOT)
-        ) %>% 
-        mutate(
-          across(
-            all_of(ends_with("_cell")),
-            ~./sum(.)*100,
-            .names = "{.col}_pc"
-          )
-        ) %>% 
-        mutate(table = nom) %>%
-        relocate(table)
-    }
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
-```
-
-**Mask agreement between tauargus-engine and tauargus**
-
-```{r}
-if (setequal(T1_mask, T1_mask_tauargus)) {
-  cat("Results are completely identical.")
-} else {
-  cat("Results differ.")
-}
-```
-
-**Mask agreement between tauargus-engine-windows and tauargus-engine-linux**
-```{r}
-file <- paste0(method_folder,"/tauargus_engine_files_windows/p6ex2/T1_mask.rds")
-
-if (file.exists(file)) {
-  T1_mask_tauargus_engine_windows <- readRDS(file)
-  if (setequal(T1_mask, T1_mask_tauargus_engine_windows)) {
-    cat("Results are completely identical.")
-  } else {
-    cat("Results differ.")
-  }
-}
+```{r, child="QMD/p3ex4_en.Rmd"}
 ```
 
 
-## Example 3 - p6ex3
+# Protecting hierarchical tables (Part 5 of the national training)
 
-Suppose we want to publish the turnover of companies, broken down by
-activity sector and company size on the one hand, and by activity
-sector and legal form on the other.
-
-Assume that our stakeholder would like an additional sub-total,
-which we will call `D_TO_M`, corresponding to the aggregation of codes
-`D` through `M` at A21 level of the NAF.
-
-**Tables:**
-  
-::: panel-tabset
-
-### turnover_act_size
-```{r}
-
-turnover_act_size |> print_dynamic_table()
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+load(file="data/data_pour_exo4.RData")
 ```
 
-### turnover_act_size_D_TO_M
+### Example 1 - p5ex1
 
-```{r}
-dm <- LETTERS[4:13]
-dm_A88 <- activity_corr_table %>% filter(A21 %in% dm) %>% pull(A88)
-
-
-turnover_act_size_D_TO_M <- turnover_act_size %>%
-  filter(
-    ACTIVITY %in% c(dm, dm_A88)
-  ) %>%
-  bind_rows(
-    turnover_act_size %>%
-      filter(
-        ACTIVITY %in% dm
-      ) %>%
-      group_by(SIZE) %>%
-      summarise(N_OBS = sum(N_OBS), TOT = sum(TOT), MAX = max(MAX)) %>%
-      mutate(ACTIVITY = "D_TO_M")
-  ) 
-
-turnover_act_size_D_TO_M |> print_dynamic_table()
+```{r, child="QMD/p5ex1_en.Rmd"}
 ```
 
-### turnover_act_cj
+### Example 2 - p5ex2
 
-```{r}
-turnover_act_cj |> print_dynamic_table()
-```
-
-### turnover_act_cj_D_TO_M
-
-```{r}
-turnover_act_cj_D_TO_M <- turnover_act_cj %>%
-  filter(
-    ACTIVITY %in% c(dm, dm_A88)
-  ) %>%
-  bind_rows(
-    turnover_act_cj %>%
-      filter(
-        ACTIVITY %in% dm
-      ) %>%
-      group_by(CJ) %>%
-      summarise(N_OBS = sum(N_OBS), TOT = sum(TOT), MAX = max(MAX)) %>%
-      mutate(ACTIVITY = "D_TO_M")
-  ) 
-
-turnover_act_cj_D_TO_M |> print_dynamic_table()
-```
-
-:::
-  
-**Secret flagging:**
-  
-```{r}
-liste_tabs_bonus <- list(
-  act_size = turnover_act_size,
-  act_size_dm = turnover_act_size_D_TO_M,
-  act_cj = turnover_act_cj,
-  act_cj_dm = turnover_act_cj_D_TO_M
-)
-
-liste_vars_bonus <- purrr::map(
-  liste_tabs_bonus,
-  function(tab) colnames(tab)[1:2]
-)
-
-hrc_act_file <- activity_corr_table %>% write_hrc2(file_name = paste0(folder, "/p6ex3","/activity.hrc"))
-
-hrc_act_dm_file <- activity_corr_table %>% 
-  filter(A88 %in% dm_A88) %>% 
-  select(-A10) %>% 
-  write_hrc2(file_name = paste0(folder, "/p6ex3","/activity_DTM.hrc"))
-
-liste_tabs_bonus <- liste_tabs_bonus %>% 
-  purrr::map(
-    function(df){
-      df %>%
-        mutate(
-          is_secret_freq = N_OBS > 0 & N_OBS < 3,
-          is_secret_dom = (MAX != 0) & (MAX > TOT*0.85),
-          is_secret_prim = is_secret_freq | is_secret_dom
-        )
-    }
-  )
-
-liste_vars_bonus <- liste_tabs_bonus %>% purrr::map(function(tab) colnames(tab)[1:2])
-
-liste_4tabs <- liste_4tabs %>%
-  purrr::map(
-    function(df){
-      df %>%
-        mutate(
-          is_secret_freq = N_OBS > 0 & N_OBS < 3,
-          is_secret_dom = (MAX != 0) & (MAX > TOT*0.85),
-          is_secret_prim = is_secret_freq | is_secret_dom
-        )
-    }
-  )
-
-T2_mask <- tryCatch(
-  {
-    tab_multi_manager(
-      list_tables = liste_tabs_bonus,
-      list_explanatory_vars = liste_vars_bonus,
-      hrc = c(ACTIVITY = hrc_act_file), # main activity hierarchy
-      alt_hrc = list( # alternative hierarchies in the two extra tables
-        act_size_dm = c(ACTIVITY = hrc_act_dm_file),
-        act_cj_dm = c(ACTIVITY = hrc_act_dm_file)
-      ),
-      dir_name = paste0(folder, "/p6ex3/"),
-      value = "TOT",
-      freq = "N_OBS",
-      secret_var = "is_secret_prim",
-      totcode =  "Total", # totcode valid for every variable in every table
-      alt_totcode = list(# alternative totcode for activity in the two extra tables
-        act_size_dm = c(ACTIVITY = "D_TO_M"),
-        act_cj_dm = c(ACTIVITY = "D_TO_M")
-      ),
-      suppress = suppress_method
-    ) %>% 
-      purrr::map(
-        function(tab){
-          tab %>% 
-            rename_with(~"is_secret_final", last_col()) %>% 
-            mutate(
-              statut_final = case_when(
-                is_secret_freq ~ "A",
-                is_secret_dom ~ "B",
-                is_secret_final ~"D",
-                TRUE ~ "V"
-              )
-            )
-        }
-      )
-  },
-  error = function(e) {
-    message("Error while running T2_mask: ", conditionMessage(e))
-    NULL
-  }
-)
-
-if (!is.null(T2_mask)) {
-  saveRDS(T2_mask, paste0(folder, "/p6ex3/T2_mask.rds"))
-}
-
+```{r, child="QMD/p5ex2_en.Rmd"}
 ```
 
 
+### Example 3 - p5ex3
+
+With `tauargus`, the secret flagging does not complete with the OPTIMAL suppression method (execution time too long). Not tested for `tauargus-engine`.
 
 
-**Secret flagging summary:**
-  
-```{r}
-T2_mask  %>% 
-  purrr::imap_dfr(
-    function(tab, nom){
-      tab %>% 
-        group_by(statut_final) %>% 
-        summarise(
-          n_cell = n(),
-          freq_cell = sum(N_OBS),
-          val_cell = sum(TOT)
-        ) %>% 
-        mutate(
-          across(
-            all_of(ends_with("_cell")),
-            ~./sum(.)*100,
-            .names = "{.col}_pc"
-          )
-        ) %>% 
-        mutate(table = nom) %>%
-        relocate(table)
-    }
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
+# Protecting related tables (Part 6 of the national training)
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+load(file="data/data_pour_exo5.RData")
 ```
 
-**Secret flagging summary (tauargus):**
+### Example 1 - p6ex1
 
-```{r}
-T2_mask_tauargus <- readRDS(paste0(method_folder,"/tauargus_files/p6ex3/T2_mask.rds"))
-
-T2_mask_tauargus  %>% 
-  purrr::imap_dfr(
-    function(tab, nom){
-      tab %>% 
-        group_by(statut_final) %>% 
-        summarise(
-          n_cell = n(),
-          freq_cell = sum(N_OBS),
-          val_cell = sum(TOT)
-        ) %>% 
-        mutate(
-          across(
-            all_of(ends_with("_cell")),
-            ~./sum(.)*100,
-            .names = "{.col}_pc"
-          )
-        ) %>% 
-        mutate(table = nom) %>%
-        relocate(table)
-    }
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
+```{r, child="QMD/p6ex1_en.Rmd"}
 ```
 
-**Mask agreement between tauargus-engine and tauargus**
-  
-```{r}
-if (setequal(T2_mask, T2_mask_tauargus)) {
-  cat("Results are completely identical.")
-} else {
-  cat("Results differ.")
-}
+### Example 2 - p6ex2
+
+```{r, child="QMD/p6ex2_en.Rmd"}
 ```
 
 
-**Mask agreement between tauargus-engine-windows and tauargus-engine-linux**
-```{r}
-file <- paste0(method_folder,"/tauargus_engine_files_windows/p6ex3/T2_mask.rds")
+### Example 3 - p6ex3
 
-if (file.exists(file)) {
-  T2_mask_tauargus_engine_windows <- readRDS(file)
-  if (setequal(T2_mask, T2_mask_tauargus_engine_windows)) {
-    cat("Results are completely identical.")
-  } else {
-    cat("Results differ.")
-  }
-}
+```{r, child="QMD/p6ex3_en.Rmd"}
 ```

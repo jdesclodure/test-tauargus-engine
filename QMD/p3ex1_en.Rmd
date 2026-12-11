@@ -1,0 +1,135 @@
+**Table:**
+
+```{r}
+T0 <-
+  data.frame(
+    ACTIVITY = c("01","01","01","02","02","02","06","06","06","Total","Total","Total"),
+    SIZE = c("tr1","tr2","Total","tr1","tr2","Total","tr1","tr2","Total","tr1","tr2","Total"),
+    VALUE = c(100,50,150,30,20,50,60,40,100,190,110,300),
+    FREQ = c(10,5,15,2,5,7,8,6,14,20,16,36),
+    MAX = c(20,15,20,20,10,20,16,38,38,20,38,38)
+  )
+
+T0 |> print_dynamic_table()
+
+```
+
+**Secret flagging:**
+
+```{r}
+T0_detect <- T0 %>% 
+  mutate(
+      is_secret_freq = FREQ > 0 & FREQ < 3,
+      is_secret_dom = (VALUE != 0) & (MAX > 0.85*VALUE)
+    ) %>% 
+  mutate(
+    is_secret_prim = is_secret_freq | is_secret_dom
+  )
+
+T0_mask <- tab_rtauargus(
+  T0_detect,
+  dir_name = paste0(folder, "/p3ex1"),
+  files_name = "T0",
+  explanatory_vars = c("ACTIVITY","SIZE"),
+  secret_var = "is_secret_prim",
+  value = "VALUE",
+  freq = "FREQ",
+  suppress = suppress_method,
+  totcode = c(ACTIVITY="Total",SIZE="Total"),
+  verbose = FALSE
+) %>% 
+  mutate(
+    statut_final = case_when(
+      is_secret_freq ~ "A",
+      is_secret_dom ~ "B",
+      TRUE ~ Status,
+    )
+  )
+
+write.csv(T0_mask, paste0(folder, "/p3ex1/T0_mask.csv"), row.names = FALSE)
+
+T0_mask |> print_dynamic_table()
+```
+
+**Secret flagging summary:**
+
+```{r}
+T0_mask %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header')
+```
+
+**Secret flagging summary (tauargus):**
+
+```{r}
+T0_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p3ex1/T0_mask.csv"))
+
+T0_mask_tauargus  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header')
+```
+
+**Mask agreement between tauargus-engine and tauargus**
+
+```{r}
+if (isTRUE(all.equal(T0_mask_tauargus, T0_mask))) {
+  cat("Results are completely identical.")
+} else {
+  cat("Results differ.\nHere are the differing observations:\n")
+  
+  bind_rows(
+    anti_join(T0_mask_tauargus, T0_mask, by = join_by(ACTIVITY, SIZE, Status)) |>
+      mutate(source = "tauargus"),
+    anti_join(T0_mask, T0_mask_tauargus, by = join_by(ACTIVITY, SIZE, Status)) |>
+      mutate(source = "tauargus-engine")
+  ) |>
+    arrange(ACTIVITY, SIZE, source) |> 
+    print_dynamic_table()
+}
+```
+
+**Mask agreement between tauargus-engine-windows and tauargus-engine-linux**
+
+```{r}
+file <- paste0(method_folder,"/tauargus_engine_files_windows/p3ex1/T0_mask.csv")
+
+if (file.exists(file)) {
+  T0_mask_tauargus_engine_windows <- read.csv(file)
+  if (isTRUE(all.equal(T0_mask_tauargus_engine_windows, T0_mask))) {
+    cat("Results are completely identical.")
+  } else {
+    cat("Results differ.\nHere are the differing observations:\n")
+    
+    bind_rows(
+      anti_join(T0_mask_tauargus_engine_windows, T0_mask, by = join_by(ACTIVITY, SIZE, Status)) |>
+        mutate(source = "tauargus-engine-windows"),
+      anti_join(T0_mask, T0_mask_tauargus_engine_windows, by = join_by(ACTIVITY, SIZE, Status)) |>
+        mutate(source = "tauargus-engine-linux")
+    ) |>
+      arrange(ACTIVITY, SIZE, source) |> 
+      print_dynamic_table()
+  }
+}
+```

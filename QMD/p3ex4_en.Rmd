@@ -1,0 +1,146 @@
+::: {.callout-tip title="Error with the previous version of tauargus-engine"}
+**Bug fixed after the email sent to Trygve**
+
+Error: `Error: Tau-Argus native error: AHiTaS failed (code 7002: JJ-routines: error in LPSOLVER)`.
+
+The error seems to be related to the presence of a cell with a zero value and a base frequency of 1 (primary frequency secret).
+:::
+
+**Table:**
+
+```{r}
+T3 |> print_dynamic_table()
+```
+
+**Secret flagging:**
+
+```{r}
+T3_detect <- T3 %>%
+  mutate(
+    is_secret_freq = FREQ > 0 & FREQ < 3,
+    is_secret_dom = (VALUE != 0) & (MAX > 0.85*VALUE)
+  ) %>% 
+  mutate(
+    is_secret_prim = is_secret_freq
+  )
+
+T3_mask <- tryCatch(
+  {
+    tab_rtauargus(
+      T3_detect,
+      dir_name = paste0(folder, "/p3ex4"),
+      files_name = "T3",
+      explanatory_vars = c("ACT", "SIZE", "CJ"),
+      secret_var = "is_secret_prim",
+      value = "VALUE",
+      freq = "FREQ",
+      suppress = suppress_method,
+      totcode = c(ACT = "Ensemble", SIZE = "Ensemble", CJ = "Ensemble"),
+      verbose = FALSE
+    ) %>%
+      mutate(
+        statut_final = case_when(
+          is_secret_freq ~ "A",
+          is_secret_dom ~ "B",
+          TRUE ~ Status
+        )
+      )
+  },
+  error = function(e) {
+    message("Error while running T3_mask: ", conditionMessage(e))
+    NULL
+  }
+)
+
+if (!is.null(T3_mask)) {
+  write.csv(
+    T3_mask,
+    paste0(folder, "/p3ex4/T3_mask.csv"),
+    row.names = FALSE
+  )
+}
+
+```
+
+**Secret flagging summary:**
+
+```{r}
+T3_mask  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header')
+```
+
+**Secret flagging summary (tauargus):**
+
+```{r}
+T3_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p3ex4/T3_mask.csv"))
+
+T3_mask_tauargus  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header')
+```
+
+**Mask agreement between tauargus-engine and tauargus**
+
+```{r}
+if (isTRUE(all.equal(T3_mask_tauargus, T3_mask))) {
+cat("Results are completely identical.")
+} else {
+cat("Results differ.\nHere are the differing observations:\n")
+
+bind_rows(
+  anti_join(T3_mask_tauargus, T3_mask, by = join_by(ACT, SIZE, CJ, Status)) |>
+    mutate(source = "tauargus"),
+  anti_join(T3_mask, T3_mask_tauargus, by = join_by(ACT, SIZE, CJ,Status)) |>
+    mutate(source = "tauargus-engine")
+) |>
+  arrange(ACT, SIZE, CJ, source) |> 
+  print_dynamic_table()
+}
+```
+
+**Mask agreement between tauargus-engine-windows and tauargus-engine-linux**
+  
+```{r}
+file <- paste0(method_folder,"/tauargus_engine_files_windows/p3ex4/T3_mask.csv")
+
+if (file.exists(file)) {
+  T3_mask_tauargus_engine_windows <- read.csv(file)
+  if (isTRUE(all.equal(T3_mask_tauargus_engine_windows, T3_mask))) {
+  cat("Results are completely identical.")
+  } else {
+  cat("Results differ.\nHere are the differing observations:\n")
+  
+  bind_rows(
+    anti_join(T3_mask_tauargus_engine_windows, T3_mask, by = join_by(ACT, SIZE, CJ, Status)) |>
+      mutate(source = "tauargus-engine-windows"),
+    anti_join(T3_mask, T3_mask_tauargus_engine_windows, by = join_by(ACT, SIZE, CJ,Status)) |>
+      mutate(source = "tauargus-engine-linux")
+  ) |>
+    arrange(ACT, SIZE, CJ, source) |> 
+    print_dynamic_table()
+  }
+}
+```

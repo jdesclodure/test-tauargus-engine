@@ -1,0 +1,227 @@
+**Table:**
+
+```{r}
+T4 |> print_dynamic_table()
+```
+
+**Secret flagging:**
+
+```{r}
+act_hrc_file <- write_hrc2(activity_corr_table, file_name = paste0(folder, "/p5ex3","/activity.hrc"))
+
+nuts_hrc_file <- nuts23_fr_corr_table %>% 
+  filter(NUTS2 %in% c("FR41","FR42","FR43")) %>% 
+  write_hrc2(file_name = paste0(folder, "/p5ex3","/nuts23_est.hrc"))
+
+T4_detect <- T4 %>%
+  mutate(
+    is_secret_freq = FREQ > 0 & FREQ < 3,
+    is_secret_dom = (VALUE != 0) & (MAX > 0.85*VALUE)
+  ) %>% 
+  mutate(
+    is_secret_prim = is_secret_freq | is_secret_dom
+  )
+
+T4_mask <- tryCatch(
+  {
+    tab_rtauargus(
+      T4_detect,
+      dir_name = paste0(folder, "/p5ex3"),
+      files_name = "T4",
+      explanatory_vars = c("ACTIVITY", "NUTS", "SIZE"),
+      hrc = list(ACTIVITY = act_hrc_file, NUTS = nuts_hrc_file),
+      secret_var = "is_secret_prim",
+      value = "VALUE",
+      freq = "FREQ",
+      maxscore = "MAX",
+      suppress = suppress_method,
+      totcode = c(ACTIVITY = "Ensemble", NUTS = "EST", SIZE = "Ensemble"),
+      verbose = FALSE
+    ) %>%
+      mutate(
+        statut_final = case_when(
+          is_secret_freq ~ "A",
+          is_secret_dom ~ "B",
+          TRUE ~ Status
+        )
+      )
+  },
+  error = function(e) {
+    message("Error while running T4_mask: ", conditionMessage(e))
+    NULL
+  }
+)
+
+if (!is.null(T4_mask)) {
+  write.csv(
+    T4_mask,
+    paste0(folder, "/p5ex3/T4_mask.csv"),
+    row.names = FALSE
+  )
+}
+
+```
+
+**Secret flagging summary:**
+
+```{r}
+T4_mask  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header')
+```
+
+**Secret flagging summary (tauargus):**
+
+```{r}
+T4_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p5ex3/T4_mask.csv"))
+
+T4_mask_tauargus  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header')
+```
+
+**Mask agreement between tauargus-engine and tauargus**
+
+```{r}
+if (isTRUE(all.equal(T4_mask_tauargus, T4_mask))) {
+cat("Results are completely identical.")
+} else {
+cat("Results differ.\nHere are the differing observations:\n")
+
+bind_rows(
+  anti_join(T4_mask_tauargus, T4_mask, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+    mutate(source = "tauargus"),
+  anti_join(T4_mask, T4_mask_tauargus, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+    mutate(source = "tauargus-engine")
+) |>
+  arrange(ACTIVITY, NUTS, SIZE, source) |> 
+  print_dynamic_table()
+}
+```
+
+
+**Mask agreement between tauargus-engine-windows and tauargus-engine-linux**
+  
+```{r}
+file <- paste0(method_folder,"/tauargus_engine_files_windows/p5ex3/T4_mask.csv")
+
+if (file.exists(file)) {
+  T4_mask_tauargus_engine_windows <- read.csv(file)
+  if (isTRUE(all.equal(T4_mask_tauargus_engine_windows, T4_mask))) {
+  cat("Results are completely identical.")
+  } else {
+  cat("Results differ.\nHere are the differing observations:\n")
+  
+  bind_rows(
+    anti_join(T4_mask_tauargus_engine_windows, T4_mask, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+      mutate(source = "tauargus-engine-windows"),
+    anti_join(T4_mask, T4_mask_tauargus_engine_windows, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+      mutate(source = "tauargus-engine-linux")
+  ) |>
+    arrange(ACTIVITY, NUTS, SIZE, source)  |> 
+    print_dynamic_table()
+  }
+}
+```
+
+**Audit of the protection intervals performed:**
+
+::: {.callout-note title="Suppression audit"}
+The audit of the protection intervals checks that every primary
+suppressed cell is properly protected by the suppressions applied: for
+each suppressed cell, it recomputes the interval within which the true
+value may vary given only the published information, and compares it
+with the level of protection required by the secret rule (here
+`MAN(10)`, i.e. 10% of the value on either side). This is the port of
+the Tau-Argus "interval" audit (external program `intervalle.exe`); it
+is executed by the native engine via the HiGHS solver, without any
+external program. On the `Tau-Argus.exe` side, the equivalent check
+requires `intervalle.exe`.
+:::
+
+```{r}
+# Re-run the secret flagging of table T4 by replacing the csv output
+# with the audit output: a type 5 <WRITETABLE> with the +AR option.
+# The secret flagging re-run here is identical to the one in the
+# previous section (the MOD solver is deterministic).
+# The audit is only available with tauargus-engine; on the Tau-Argus.exe
+# side, the external program intervalle.exe would be required.
+if (platform != "") {
+  batch_file <- file.path(folder, "p5ex3", "T4.arb")
+  audit_file <- file.path(folder, "p5ex3", "T4_audit.csv")
+  lines <- readLines(batch_file)
+  lines[grepl("^<WRITETABLE>", lines)] <-
+    sprintf('<WRITETABLE> (1,5,SO+AR+,"%s")', audit_file)
+  audit_batch <- file.path(folder, "p5ex3", "T4_audit.arb")
+  writeLines(lines, audit_batch)
+  run_arb(audit_batch, import = FALSE, is_tabular = TRUE, verbose = FALSE)
+}
+```
+
+```{r}
+# Summary of the audit: a primary cell is inadequately protected when
+# the realized interval does not cover the required protection (here 10%
+# of the value on either side).
+if (platform != "") {
+  T4_audit <- read.csv(audit_file, header = FALSE, sep = ";",
+    col.names = c("ACTIVITY", "NUTS", "SIZE", "VALUE", "FREQ", "cost",
+                  "Status", "lpl", "upl", "min_rea", "max_rea",
+                  "width", "pct_min", "pct_max", "pct_width"))
+  for (v in c("VALUE", "lpl", "upl", "min_rea", "max_rea")) {
+    T4_audit[[v]] <- as.numeric(T4_audit[[v]])
+  }
+
+  T4_insufficient <- T4_audit %>%
+    filter(Status == "U", upl > 0 | lpl > 0,
+           (max_rea - VALUE < upl) | (max_rea - min_rea < lpl)) %>%
+    mutate(
+      required_protection = pmax(lpl, upl),
+      lower_gap = VALUE - min_rea,
+      upper_gap = max_rea - VALUE
+    )
+
+  T4_audit %>%
+    group_by(Status) %>%
+    summarise(n_cell = n()) %>%
+    flextable::flextable() |>
+    flextable::theme_zebra() |>
+    flextable::autofit() |>
+    flextable::align(align = 'center', part = 'header')
+}
+```
+
+```{r}
+# Primary cells whose realized interval is insufficient
+if (platform != "") {
+  cat("Inadequately protected primary cells:",
+      nrow(T4_insufficient), "out of",
+      sum(T4_audit$Status == "U"), "\n")
+
+  T4_insufficient %>%
+    select(ACTIVITY, NUTS, SIZE, VALUE, lpl, upl,
+           min_rea, max_rea, lower_gap, upper_gap) |> 
+    print_dynamic_table()
+}
+```

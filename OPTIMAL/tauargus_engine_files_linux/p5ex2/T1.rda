@@ -1,0 +1,18 @@
+   <SEPARATOR> ","
+   <SAFE> "s"
+   <UNSAFE> "u"
+   <PROTECT> "p"
+ACT
+  <RECODEABLE>
+  <TOTCODE> "Ensemble"
+  <HIERARCHICAL>
+  <HIERCODELIST> "/home/onyxia/work/test-tauargus-engine/OPTIMAL/tauargus_engine_files_linux/p5ex2/activity_unif.hrc"
+  <HIERLEADSTRING> "@"
+SIZE
+  <RECODEABLE>
+  <TOTCODE> "Ensemble"
+VALUE
+  <NUMERIC>
+  <DECIMALS> 4
+FREQ
+  <FREQUENCY>
