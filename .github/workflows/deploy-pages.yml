@@ -57,7 +57,7 @@ jobs:
       - name: Install rtauargus.native
         run: |
           wget -O rtauargus.native.tar.gz \
-            https://github.com/trygu/rtauargus.native/releases/download/r-v0.8.7/rtauargus.native_1.3.6-0.8.7_r4.5.3_linux-x86_64.tar.gz
+            https://github.com/trygu/rtauargus.native/releases/download/r-v0.8.8/rtauargus.native_1.3.6-0.8.8_r4.5.3_linux-x86_64.tar.gz
 
           R CMD INSTALL rtauargus.native.tar.gz
 
