@@ -20,8 +20,8 @@ format:
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
 
 ################ Paramétrage du moteur ################
-platform <- "_windows" # tauargus-engine-windows
-# platform <- "_linux" # tauargus-engine-linux
+# platform <- "_windows" # tauargus-engine-windows
+platform <- "_linux" # tauargus-engine-linux
 # platform <- "" # Tau-argus.exe
 
 ################ Paramétrage de la méthode de suppression ################
