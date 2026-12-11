@@ -221,3 +221,93 @@ load(file="data/data_pour_exo5.RData")
 
 ```{r, child="QMD/p6ex3.Rmd"}
 ```
+
+
+```{r}
+#| echo: false
+#| code-fold: false
+method_folder <- "OPTIMAL"
+suppress_method <- "OPT(1,1000)"
+
+if (platform == "") {
+  folder <- paste0(method_folder, "/tauargus_files", platform)
+} else {
+  folder <- paste0(method_folder, "/tauargus_engine_files", platform)
+}
+```
+
+# Méthode de suppression : `r method_folder` avec `r suppress_method`
+
+## Protéger des tableaux simples (partie 3 formation nationale)
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+load(file="data/data_pour_exo2.RData")
+```
+
+### Exemple 1 - p3ex1
+
+```{r, child="QMD/p3ex1.Rmd"}
+```
+
+### Exemple 2 - p3ex2
+
+```{r, child="QMD/p3ex2.Rmd"}
+```
+
+
+### Exemple 3 - p3ex3
+
+```{r, child="QMD/p3ex3.Rmd"}
+```
+
+
+### Exemple 4 - p3ex4 (bonus)
+
+```{r, child="QMD/p3ex4.Rmd"}
+```
+
+
+# Protéger des tableaux hiérarchiques (partie 5 formation nationale)
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+load(file="data/data_pour_exo4.RData")
+```
+
+### Exemple 1 - p5ex1
+
+```{r, child="QMD/p5ex1.Rmd"}
+```
+
+### Exemple 2 - p5ex2
+
+```{r, child="QMD/p5ex2.Rmd"}
+```
+
+
+### Exemple 3 - p5ex3
+
+Avec `tauargus`, la pose du secret n'aboutit pas avec la méthode de suppression OPTIMAL (temps d'exécution trop long). Non testé pour `tauargus-engine`.
+
+
+# Protéger des tableaux liés (partie 6 formation nationale)
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+load(file="data/data_pour_exo5.RData")
+```
+
+### Exemple 1 - p6ex1
+
+```{r, child="QMD/p6ex1.Rmd"}
+```
+
+### Exemple 2 - p6ex2
+
+```{r, child="QMD/p6ex2.Rmd"}
+```
+
+
+### Exemple 3 - p6ex3
+
+```{r, child="QMD/p6ex3.Rmd"}
+```
+

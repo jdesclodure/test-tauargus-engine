@@ -1,0 +1,12 @@
+11-déc.-2026 13:14:21 : Start of batch procedure; file: Z:\confidentialite\divers\test-tauargus-engine\OPTIMAL\tauargus_files\p5ex3\T4.arb
+11-déc.-2026 13:14:21 : <OPENTABLEDATA> "Z:\confidentialite\divers\test-tauargus-engine\OPTIMAL\tauargus_files\p5ex3\T4.tab"
+11-déc.-2026 13:14:21 : <OPENMETADATA> "Z:\confidentialite\divers\test-tauargus-engine\OPTIMAL\tauargus_files\p5ex3\T4.rda"
+11-déc.-2026 13:14:21 : <SPECIFYTABLE> "ACTIVITY""NUTS""SIZE"|"VALUE"||
+11-déc.-2026 13:14:21 : <SAFETYRULE> MAN(10)
+11-déc.-2026 13:14:21 : <READTABLE> 1
+11-déc.-2026 13:14:21 : Tables have been read
+11-déc.-2026 13:14:21 : <APRIORI> "Z:\confidentialite\divers\test-tauargus-engine\OPTIMAL\tauargus_files\p5ex3\T4.hst",1,",",0,0
+11-déc.-2026 13:14:21 : Apriory file: Z:\confidentialite\divers\test-tauargus-engine\OPTIMAL\tauargus_files\p5ex3\T4.hst has been applied
+                       to table: ACTIVITY x NUTS x SIZE | VALUE
+11-déc.-2026 13:14:21 : Apriori file Z:\confidentialite\divers\test-tauargus-engine\OPTIMAL\tauargus_files\p5ex3\T4.hst has been read
+11-déc.-2026 13:14:21 : <SUPPRESS> OPT(1,300)

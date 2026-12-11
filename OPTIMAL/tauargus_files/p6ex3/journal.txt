@@ -1,0 +1,230 @@
+Start time: 2026-12-11  14:11:35
+-----------------------------------------
+Function called to protect the tables: tab_rtauargus2
+Interval Protection Level for primary secret cells: 10
+Interval Protection Level for other iterations: 0
+Nb of tables to treat:  4
+-----------------------------------------
+Tables to treat: act_size act_size_dm act_cj act_cj_dm
+-----------------------------------------
+All explanatory variables: ACTIVITY SIZE CJ
+-----------------------------------------
+Initialisation work completed
+-----------------------------------------
+-----------------------------------------
+1 -Treatment of table act_size
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 77 ( 18.6 %)
+- secondary secret: 64 ( 15.5 %)
+- valid cells: 273 ( 65.9 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 33
+-----------------------------------------
+-----------------------------------------
+2 -Treatment of table act_size_dm
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 58 ( 33.5 %)
+- secondary secret: 5 ( 2.9 %)
+- valid cells: 110 ( 63.6 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 5
+-----------------------------------------
+-----------------------------------------
+3 -Treatment of table act_cj
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 69 ( 17 %)
+- secondary secret: 67 ( 16.5 %)
+- valid cells: 270 ( 66.5 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 36
+-----------------------------------------
+-----------------------------------------
+4 -Treatment of table act_cj_dm
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 58 ( 34.3 %)
+- secondary secret: 11 ( 6.5 %)
+- valid cells: 100 ( 59.2 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 11
+-----------------------------------------
+-----------------------------------------
+5 -Treatment of table act_size
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 152 ( 36.7 %)
+- secondary secret: 18 ( 4.3 %)
+- valid cells: 244 ( 58.9 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 7
+-----------------------------------------
+-----------------------------------------
+6 -Treatment of table act_size_dm
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 74 ( 42.8 %)
+- secondary secret: 0 ( 0 %)
+- valid cells: 99 ( 57.2 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 0
+-----------------------------------------
+-----------------------------------------
+7 -Treatment of table act_cj
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 149 ( 36.7 %)
+- secondary secret: 16 ( 3.9 %)
+- valid cells: 241 ( 59.4 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 1
+-----------------------------------------
+-----------------------------------------
+8 -Treatment of table act_cj_dm
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 72 ( 42.6 %)
+- secondary secret: 0 ( 0 %)
+- valid cells: 97 ( 57.4 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 0
+-----------------------------------------
+-----------------------------------------
+End of iterating after 2 iterations for act_size
+End of iterating after 2 iterations for act_size_dm
+End of iterating after 2 iterations for act_cj
+End of iterating after 2 iterations for act_cj_dm
+-----------------------------------------
+Final Summary
+-----------------------------------------
+Secreted cells counts per table
+-----------------------------------------
+---TAB  act_size  ---
+status nb_cells value pourc_cells pourc_value
+1 primary suppr.    77   59939171  18.60   4.10
+2 secondary suppr.  93  193526188  22.46  13.23
+3 published        244 1208777123  58.94  82.67
+4 total            414 1462242481 100.00 100.00
+-----------------------------------------
+---TAB  act_size_dm  ---
+status nb_cells value pourc_cells pourc_value
+1 primary suppr.    29  20876401  16.76   2.46
+2 secondary suppr.  45 158242083  26.01  18.62
+3 published         99 670944849  57.23  78.93
+4 total            173 850063334 100.00 100.00
+-----------------------------------------
+---TAB  act_cj  ---
+status nb_cells value pourc_cells pourc_value
+1 primary suppr.    60   46713565  14.78   3.19
+2 secondary suppr. 105  183507826  25.86  12.55
+3 published        241 1232021089  59.36  84.26
+4 total            406 1462242481 100.00 100.00
+-----------------------------------------
+---TAB  act_cj_dm  ---
+status nb_cells value pourc_cells pourc_value
+1 primary suppr.    19  14598324  11.24   1.72
+2 secondary suppr.  53 148203571  31.36  17.43
+3 published         97 687261438  57.40  80.85
+4 total            169 850063334 100.00 100.00
+-----------------------------------------
+-----------------------------------------
+Common cells hit by the secret:
+ACTIVITY SIZE CJ iteration
+08 Total Total 1
+30 Total Total 1
+35 tr1   Total 1
+36 tr2   Total 1
+37 tr1   Total 1
+39 tr2   Total 1
+41 tr2   Total 1
+42 tr2   Total 1
+45 tr2   Total 1
+47 tr2   Total 1
+47 tr3   Total 1
+49 tr1   Total 1
+49 tr3   Total 1
+50 tr1   Total 1
+51 tr1   Total 1
+52 tr1   Total 1
+52 tr2   Total 1
+58 tr1   Total 1
+63 Total Total 1
+66 Total Total 1
+66 tr1   Total 1
+66 tr2   Total 1
+69 tr2   Total 1
+72 Total Total 1
+73 Total Total 1
+73 tr1   Total 1
+74 tr1   Total 1
+82 Total Total 1
+D  tr1   Total 1
+E  tr2   Total 1
+E  tr3   Total 1
+K  tr2   Total 1
+Q  Total Total 1
+35 tr2   Total 2
+64 Total Total 2
+64 tr1   Total 2
+D  tr2   Total 2
+E  tr1   Total 2
+24 Total Total 3
+37 Total SP    3
+37 Total LL    3
+38 Total SP    3
+38 Total Total 3
+39 Total SP    3
+41 Total SP    3
+46 Total SP    3
+47 Total PA    3
+47 Total SP    3
+49 Total SP    3
+49 Total LL    3
+51 Total LL    3
+52 Total LL    3
+56 Total PA    3
+56 Total LL    3
+59 Total PA    3
+59 Total SP    3
+60 Total SP    3
+63 Total SP    3
+64 Total PA    3
+66 Total SP    3
+69 Total SP    3
+71 Total SP    3
+72 Total LL    3
+75 Total LL    3
+75 Total SP    3
+B  Total Total 3
+E  Total SP    3
+E  Total Total 3
+F  Total SP    3
+G  Total PA    3
+G  Total SP    3
+H  Total LL    3
+I  Total PA    3
+I  Total LL    3
+45 Total PA    4
+45 Total LL    4
+46 Total LL    4
+53 Total SP    4
+53 Total Total 4
+60 Total LL    4
+62 Total PA    4
+62 Total LL    4
+64 Total SP    4
+69 Total LL    4
+H  Total Total 4
+38 tr1   Total 5
+53 tr1   Total 5
+55 tr2   Total 5
+55 Total Total 5
+H  tr2   Total 5
+I  tr2   Total 5
+I  Total Total 5
+55 Total LL    7
+-----------------------------------------
+End time:  2026-12-11  14:12:14
+-----------------------------------------

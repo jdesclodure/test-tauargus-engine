@@ -1,4 +1,4 @@
-Start time: 2026-12-11  12:11:29
+Start time: 2026-12-11  14:01:34
 -----------------------------------------
 Function called to protect the tables: tab_rtauargus2
 Interval Protection Level for primary secret cells: 10
@@ -62,5 +62,5 @@ status nb_cells value pourc_cells pourc_value
 -----------------------------------------
 Common cells hit by the secret:
 -----------------------------------------
-End time:  2026-12-11  12:11:30
+End time:  2026-12-11  14:01:36
 -----------------------------------------

@@ -1,0 +1,157 @@
+Start time: 2026-12-11  14:10:32
+-----------------------------------------
+Function called to protect the tables: tab_rtauargus2
+Interval Protection Level for primary secret cells: 10
+Interval Protection Level for other iterations: 0
+Nb of tables to treat:  4
+-----------------------------------------
+Tables to treat: act_size act_cj nuts_size nuts_cj
+-----------------------------------------
+All explanatory variables: ACTIVITY SIZE CJ NUTS
+-----------------------------------------
+Initialisation work completed
+-----------------------------------------
+-----------------------------------------
+1 -Treatment of table act_size
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 77 ( 18.6 %)
+- secondary secret: 64 ( 15.5 %)
+- valid cells: 273 ( 65.9 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 8
+-----------------------------------------
+-----------------------------------------
+2 -Treatment of table act_cj
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 68 ( 16.7 %)
+- secondary secret: 68 ( 16.7 %)
+- valid cells: 270 ( 66.5 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 5
+-----------------------------------------
+-----------------------------------------
+3 -Treatment of table act_size
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 146 ( 35.3 %)
+- secondary secret: 15 ( 3.6 %)
+- valid cells: 253 ( 61.1 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 0
+-----------------------------------------
+-----------------------------------------
+4 -Treatment of table nuts_size
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 72 ( 15.7 %)
+- secondary secret: 78 ( 17 %)
+- valid cells: 310 ( 67.4 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 4
+-----------------------------------------
+-----------------------------------------
+5 -Treatment of table nuts_cj
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 69 ( 15.3 %)
+- secondary secret: 88 ( 19.5 %)
+- valid cells: 295 ( 65.3 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 1
+-----------------------------------------
+-----------------------------------------
+6 -Treatment of table nuts_size
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 151 ( 32.8 %)
+- secondary secret: 34 ( 7.4 %)
+- valid cells: 275 ( 59.8 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 1
+-----------------------------------------
+-----------------------------------------
+7 -Treatment of table nuts_cj
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 158 ( 35 %)
+- secondary secret: 24 ( 5.3 %)
+- valid cells: 270 ( 59.7 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 1
+-----------------------------------------
+-----------------------------------------
+8 -Treatment of table nuts_size
+-----------------------------------------
+New cells status counts: 
+- apriori (primary) secret: 186 ( 40.4 %)
+- secondary secret: 0 ( 0 %)
+- valid cells: 274 ( 59.6 %)
+-----------------------------------------
+Nb of new common cells hit by the secret: 0
+-----------------------------------------
+-----------------------------------------
+End of iterating after 2 iterations for act_size
+End of iterating after 1 iterations for act_cj
+End of iterating after 3 iterations for nuts_size
+End of iterating after 2 iterations for nuts_cj
+-----------------------------------------
+Final Summary
+-----------------------------------------
+Secreted cells counts per table
+-----------------------------------------
+---TAB  act_size  ---
+status nb_cells value pourc_cells pourc_value
+1 primary suppr.    77   59939171  18.60   4.10
+2 secondary suppr.  84  180880942  20.29  12.37
+3 published        253 1221422368  61.11  83.53
+4 total            414 1462242481 100.00 100.00
+-----------------------------------------
+---TAB  act_cj  ---
+status nb_cells value pourc_cells pourc_value
+1 primary suppr.    60   46713565  14.78   3.19
+2 secondary suppr.  76  131038521  18.72   8.96
+3 published        270 1284490395  66.50  87.84
+4 total            406 1462242481 100.00 100.00
+-----------------------------------------
+---TAB  nuts_size  ---
+status nb_cells value pourc_cells pourc_value
+1 primary suppr.    72   65968752  15.65   6.02
+2 secondary suppr. 114   62740741  24.78   5.72
+3 published        274  967972368  59.57  88.26
+4 total            460 1096681860 100.00 100.00
+-----------------------------------------
+---TAB  nuts_cj  ---
+status nb_cells value pourc_cells pourc_value
+1 primary suppr.    65   45988828  14.38   4.19
+2 secondary suppr. 117   66126874  25.88   6.03
+3 published        270  984566158  59.73  89.78
+4 total            452 1096681860 100.00 100.00
+-----------------------------------------
+-----------------------------------------
+Common cells hit by the secret:
+ACTIVITY SIZE CJ NUTS iteration
+08    Total Total Total 1
+30    Total Total Total 1
+63    Total Total Total 1
+66    Total Total Total 1
+72    Total Total Total 1
+73    Total Total Total 1
+82    Total Total Total 1
+Q     Total Total Total 1
+24    Total Total Total 2
+38    Total Total Total 2
+64    Total Total Total 2
+B     Total Total Total 2
+E     Total Total Total 2
+Total Total Total FR434 4
+Total Total Total FR433 4
+Total Total Total FR611 4
+Total Total Total FR812 4
+Total Total Total FR815 5
+Total Total Total FR614 6
+Total Total Total FR814 7
+-----------------------------------------
+End time:  2026-12-11  14:11:33
+-----------------------------------------

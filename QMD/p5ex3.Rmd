@@ -65,27 +65,34 @@ if (!is.null(T4_mask)) {
 **Résumé de la pose du secret :**
 
 ```{r}
-T4_mask  %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(VALUE)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100,
-    pc_val_cell = val_cell/sum(val_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header') |>
-  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+if (!is.null(T4_mask)) {
+  T4_mask  %>% 
+    group_by(statut_final) %>% 
+    summarise(
+      n_cell = n(),
+      val_cell = sum(VALUE)
+    ) %>%
+    mutate(
+      pc_n_cell = n_cell/sum(n_cell)*100,
+      pc_val_cell = val_cell/sum(val_cell)*100
+    ) |> 
+    flextable::flextable() |> 
+    flextable::theme_zebra() |>
+    flextable::autofit() |>
+    flextable::align(align= 'center', part = 'header') |>
+    flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+} else {
+  message("Erreur lors de l'exécution de T4_mask")
+}
 ```
 
 **Résumé de la pose du secret (tauargus) :**
 
 ```{r}
-T4_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p5ex3/T4_mask.csv"))
+file <- paste0(method_folder,"/tauargus_files/p5ex3/T4_mask.csv")
+
+if (file.exists(file))  {
+  T4_mask_tauargus <- read.csv(file)
 
 T4_mask_tauargus  %>% 
   group_by(statut_final) %>% 
@@ -102,24 +109,29 @@ T4_mask_tauargus  %>%
   flextable::autofit() |>
   flextable::align(align= 'center', part = 'header') |>
   flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+}
 ```
 
 **Concordance des marques entre tauargus-engine et tauargus**
 
 ```{r}
-if (isTRUE(all.equal(T4_mask_tauargus, T4_mask))) {
-cat("Résultats totalement identiques.")
+if (!is.null(T4_mask)) {
+  if (isTRUE(all.equal(T4_mask_tauargus, T4_mask))) {
+  cat("Résultats totalement identiques.")
+  } else {
+  cat("Résultats différents.\nVoici les observations différentes :\n")
+  
+  bind_rows(
+    anti_join(T4_mask_tauargus, T4_mask, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+      mutate(source = "tauargus"),
+    anti_join(T4_mask, T4_mask_tauargus, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+      mutate(source = "tauargus-engine")
+  ) |>
+    arrange(ACTIVITY, NUTS, SIZE, source) |> 
+    print_dynamic_table()
+  }
 } else {
-cat("Résultats différents.\nVoici les observations différentes :\n")
-
-bind_rows(
-  anti_join(T4_mask_tauargus, T4_mask, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
-    mutate(source = "tauargus"),
-  anti_join(T4_mask, T4_mask_tauargus, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
-    mutate(source = "tauargus-engine")
-) |>
-  arrange(ACTIVITY, NUTS, SIZE, source) |> 
-  print_dynamic_table()
+  message("Erreur lors de l'exécution de T4_mask")
 }
 ```
 
@@ -127,24 +139,28 @@ bind_rows(
 **Concordance des marques entre tauargus-engine-windows et tauargus-engine-linux**
   
 ```{r}
-file <- paste0(method_folder,"/tauargus_engine_files_windows/p5ex3/T4_mask.csv")
-
-if (file.exists(file)) {
-  T4_mask_tauargus_engine_windows <- read.csv(file)
-  if (isTRUE(all.equal(T4_mask_tauargus_engine_windows, T4_mask))) {
-  cat("Résultats totalement identiques.")
-  } else {
-  cat("Résultats différents.\nVoici les observations différentes :\n")
+if (!is.null(T4_mask)) {
+  file <- paste0(method_folder,"/tauargus_engine_files_windows/p5ex3/T4_mask.csv")
   
-  bind_rows(
-    anti_join(T4_mask_tauargus_engine_windows, T4_mask, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
-      mutate(source = "tauargus-engine-windows"),
-    anti_join(T4_mask, T4_mask_tauargus_engine_windows, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
-      mutate(source = "tauargus-engine-linux")
-  ) |>
-    arrange(ACTIVITY, NUTS, SIZE, source) |>
-    print_dynamic_table()
+  if (file.exists(file)) {
+    T4_mask_tauargus_engine_windows <- read.csv(file)
+    if (isTRUE(all.equal(T4_mask_tauargus_engine_windows, T4_mask))) {
+    cat("Résultats totalement identiques.")
+    } else {
+    cat("Résultats différents.\nVoici les observations différentes :\n")
+    
+    bind_rows(
+      anti_join(T4_mask_tauargus_engine_windows, T4_mask, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+        mutate(source = "tauargus-engine-windows"),
+      anti_join(T4_mask, T4_mask_tauargus_engine_windows, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+        mutate(source = "tauargus-engine-linux")
+    ) |>
+      arrange(ACTIVITY, NUTS, SIZE, source) |>
+      print_dynamic_table()
+    }
   }
+} else {
+  message("Erreur lors de l'exécution de T4_mask")
 }
 ```
 

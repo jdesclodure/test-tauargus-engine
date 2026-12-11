@@ -1,0 +1,18 @@
+   <SEPARATOR> ","
+   <SAFE> "s"
+   <UNSAFE> "u"
+   <PROTECT> "p"
+ACT
+  <RECODEABLE>
+  <TOTCODE> "Ensemble"
+SIZE
+  <RECODEABLE>
+  <TOTCODE> "Ensemble"
+CJ
+  <RECODEABLE>
+  <TOTCODE> "Ensemble"
+VALUE
+  <NUMERIC>
+  <DECIMALS> 13
+FREQ
+  <FREQUENCY>
