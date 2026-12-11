@@ -76,6 +76,27 @@ if (platform == "") {
   
 }
 
+## print dynamic table
+
+print_dynamic_table <- function(tab) {
+  tab |>
+  DT::datatable(
+    class = 'cell-border stripe',
+    rownames = FALSE,
+    filter = "top",
+    options = list(
+      pageLength = 15,
+      lengthMenu = c(15, 20, 50, 100),
+                    initComplete = htmlwidgets::JS(
+                      "function(settings, json) {",
+                      "$('body').css({'font-family': 'Calibri'});",
+                      "}"
+                    ),
+               dom = 'tp'
+    )
+  )
+}
+
 ```
 
 # Tests à réaliser
@@ -117,22 +138,7 @@ T0 <-
     MAX = c(20,15,20,20,10,20,16,38,38,20,38,38)
   )
 
-T0 %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+T0 |> print_dynamic_table()
 ```
 
 **Pose du secret :**
@@ -169,22 +175,7 @@ T0_mask <- tab_rtauargus(
 
 write.csv(T0_mask, paste0(folder, "/p3ex1/T0_mask.csv"), row.names = FALSE)
 
-T0_mask %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+T0_mask |> print_dynamic_table()
 ```
 
 **Résumé de la pose du secret :**
@@ -243,22 +234,8 @@ if (isTRUE(all.equal(T0_mask_tauargus, T0_mask))) {
     anti_join(T0_mask, T0_mask_tauargus, by = join_by(ACTIVITY, SIZE, Status)) |>
       mutate(source = "tauargus-engine")
   ) |>
-    arrange(ACTIVITY, SIZE, source) %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+    arrange(ACTIVITY, SIZE, source) |> 
+    print_dynamic_table()
 }
 ```
 
@@ -280,22 +257,8 @@ if (file.exists(file)) {
       anti_join(T0_mask, T0_mask_tauargus_engine_windows, by = join_by(ACTIVITY, SIZE, Status)) |>
         mutate(source = "tauargus-engine-linux")
     ) |>
-      arrange(ACTIVITY, SIZE, source) %>%
-    DT::datatable(
-      class = 'cell-border stripe',
-      rownames = FALSE,
-      filter = "top",
-      options = list(
-        pageLength = 15,
-        lengthMenu = c(15, 20, 50, 100),
-                     initComplete = htmlwidgets::JS(
-                       "function(settings, json) {",
-                       "$('body').css({'font-family': 'Calibri'});",
-                       "}"
-                     ),
-                dom = 'tp'
-      )
-    )
+      arrange(ACTIVITY, SIZE, source) |> 
+      print_dynamic_table()
   }
 }
 ```
@@ -306,22 +269,7 @@ if (file.exists(file)) {
 **Tableau :**
 
 ```{r}
-T1 %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+T1 |> print_dynamic_table()
 ```
 
 **Pose du secret :**
@@ -356,22 +304,7 @@ T1_mask <- tab_rtauargus(
 
 write.csv(T1_mask, paste0(folder, "/p3ex2/T1_mask.csv"), row.names = FALSE)
 
-T1_mask %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+T1_mask |> print_dynamic_table()
 ```
 
 **Résumé de la pose du secret :**
@@ -431,22 +364,8 @@ if (isTRUE(all.equal(T1_mask_tauargus, T1_mask))) {
     anti_join(T1_mask, T1_mask_tauargus, by = join_by(ACT, SIZE, Status)) |>
       mutate(source = "tauargus-engine")
   ) |>
-    arrange(ACT, SIZE, source) %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+    arrange(ACT, SIZE, source) |> 
+    print_dynamic_table()
 }
 ```
 
@@ -472,22 +391,8 @@ if (file.exists(file)) {
       anti_join(T1_mask, T1_mask_tauargus_engine_windows, by = join_by(ACT, SIZE, Status)) |>
         mutate(source = "tauargus-engine-linux")
     ) |>
-      arrange(ACT, SIZE, source) %>%
-    DT::datatable(
-      class = 'cell-border stripe',
-      rownames = FALSE,
-      filter = "top",
-      options = list(
-        pageLength = 15,
-        lengthMenu = c(15, 20, 50, 100),
-                     initComplete = htmlwidgets::JS(
-                       "function(settings, json) {",
-                       "$('body').css({'font-family': 'Calibri'});",
-                       "}"
-                     ),
-                dom = 'tp'
-      )
-    )
+      arrange(ACT, SIZE, source) |> 
+      print_dynamic_table()
   }
 }
 ```
@@ -498,22 +403,7 @@ if (file.exists(file)) {
 **Tableau :**
 
 ```{r}
-T2 %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+T2 |> print_dynamic_table()
 ```
 
 **Pose du secret :**
@@ -550,22 +440,7 @@ T2_mask <- tab_rtauargus(
 
 write.csv(T2_mask, paste0(folder, "/p3ex3/T2_mask.csv"), row.names = FALSE)
 
-T2_mask %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+T2_mask |> print_dynamic_table()
 ```
 
 **Résumé de la pose du secret :**
@@ -624,22 +499,8 @@ if (isTRUE(all.equal(T2_mask_tauargus, T2_mask))) {
     anti_join(T2_mask, T2_mask_tauargus, by = join_by(ACT, SIZE, Status)) |>
       mutate(source = "tauargus-engine")
   ) |>
-    arrange(ACT, SIZE, source) %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+    arrange(ACT, SIZE, source) |> 
+    print_dynamic_table()
 }
 ```
 
@@ -665,22 +526,8 @@ if (file.exists(file)) {
       anti_join(T2_mask, T2_mask_tauargus_engine_windows, by = join_by(ACT, SIZE, Status)) |>
         mutate(source = "tauargus-engine-linux")
     ) |>
-      arrange(ACT, SIZE, source) %>%
-    DT::datatable(
-      class = 'cell-border stripe',
-      rownames = FALSE,
-      filter = "top",
-      options = list(
-        pageLength = 15,
-        lengthMenu = c(15, 20, 50, 100),
-                     initComplete = htmlwidgets::JS(
-                       "function(settings, json) {",
-                       "$('body').css({'font-family': 'Calibri'});",
-                       "}"
-                     ),
-                dom = 'tp'
-      )
-    )
+      arrange(ACT, SIZE, source) |> 
+      print_dynamic_table()
   }
 }
 ```
@@ -698,22 +545,7 @@ L'erreur semble liée à la présence d'une valeur en volume égale à 0 avec un
 **Tableau :**
 
 ```{r}
-T3 %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+T3 |> print_dynamic_table()
 ```
 
 **Pose du secret :**
@@ -822,22 +654,8 @@ bind_rows(
   anti_join(T3_mask, T3_mask_tauargus, by = join_by(ACT, SIZE, CJ,Status)) |>
     mutate(source = "tauargus-engine")
 ) |>
-  arrange(ACT, SIZE, CJ, source) %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-      initComplete = htmlwidgets::JS(
-        "function(settings, json) {",
-        "$('body').css({'font-family': 'Calibri'});",
-        "}"
-      ),
-      dom = 'tp'
-    )
-  )
+  arrange(ACT, SIZE, CJ, source) |> 
+  print_dynamic_table()
 }
 ```
 
@@ -863,22 +681,8 @@ if (file.exists(file)) {
     anti_join(T3_mask, T3_mask_tauargus_engine_windows, by = join_by(ACT, SIZE, CJ,Status)) |>
       mutate(source = "tauargus-engine-linux")
   ) |>
-    arrange(ACT, SIZE, CJ, source) %>%
-    DT::datatable(
-      class = 'cell-border stripe',
-      rownames = FALSE,
-      filter = "top",
-      options = list(
-        pageLength = 15,
-        lengthMenu = c(15, 20, 50, 100),
-        initComplete = htmlwidgets::JS(
-          "function(settings, json) {",
-          "$('body').css({'font-family': 'Calibri'});",
-          "}"
-        ),
-        dom = 'tp'
-      )
-    )
+    arrange(ACT, SIZE, CJ, source) |> 
+    print_dynamic_table()
   }
 }
 ```
@@ -906,22 +710,7 @@ T0 <- data.frame(
   geo = c("Pays","Nord","Ouest","Est","Sud",paste0("N",1:3),paste0("O",1:4),paste0("E",1:3), paste0("S",1:2)),
   freq = c(400, 46, 191, 80, 83, 21, 2, 23, 32, 54, 67, 38, 27, 41, 12, 44, 39)
 )
-T0 %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+T0 |> print_dynamic_table()
 ```
 
 **Pose du secret :**
@@ -1050,22 +839,8 @@ if (isTRUE(all.equal(T0_mask_tauargus, T0_mask))) {
     anti_join(T0_mask, T0_mask_tauargus, by = join_by(geo, Status)) |>
       mutate(source = "tauargus-engine")
   ) |>
-    arrange(geo, source) %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+    arrange(geo, source) |> 
+    print_dynamic_table()
 }
 ```
 
@@ -1088,22 +863,8 @@ if (file.exists(file)) {
       anti_join(T0_mask, T0_mask_tauargus_engine_windows, by = join_by(geo, Status)) |>
         mutate(source = "tauargus-engine-linux")
     ) |>
-      arrange(geo, source) %>%
-    DT::datatable(
-      class = 'cell-border stripe',
-      rownames = FALSE,
-      filter = "top",
-      options = list(
-        pageLength = 15,
-        lengthMenu = c(15, 20, 50, 100),
-                     initComplete = htmlwidgets::JS(
-                       "function(settings, json) {",
-                       "$('body').css({'font-family': 'Calibri'});",
-                       "}"
-                     ),
-                dom = 'tp'
-      )
-    )
+      arrange(geo, source) |> 
+      print_dynamic_table()
   }
 }
 ```
@@ -1120,22 +881,7 @@ Erreur : `Error: Tau-Argus native error: AHiTaS failed (code 5009: Problem may b
 **Tableau :**
 
 ```{r}
-T1 %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+T1 |> print_dynamic_table()
 ```
 
 **Pose du secret :**
@@ -1247,22 +993,8 @@ if (isTRUE(all.equal(T1_mask_tauargus, T1_mask))) {
     anti_join(T1_mask, T1_mask_tauargus, by = join_by(ACT, SIZE, Status)) |>
       mutate(source = "tauargus-engine")
   ) |>
-    arrange(ACT, SIZE, source) %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+    arrange(ACT, SIZE, source) |> 
+    print_dynamic_table()
 }
 ```
 
@@ -1288,22 +1020,8 @@ if (file.exists(file)) {
       anti_join(T1_mask, T1_mask_tauargus_engine_windows, by = join_by(ACT, SIZE, Status)) |>
         mutate(source = "tauargus-engine-linux")
     ) |>
-      arrange(ACT, SIZE, source) %>%
-    DT::datatable(
-      class = 'cell-border stripe',
-      rownames = FALSE,
-      filter = "top",
-      options = list(
-        pageLength = 15,
-        lengthMenu = c(15, 20, 50, 100),
-                     initComplete = htmlwidgets::JS(
-                       "function(settings, json) {",
-                       "$('body').css({'font-family': 'Calibri'});",
-                       "}"
-                     ),
-                dom = 'tp'
-      )
-    )
+      arrange(ACT, SIZE, source) |> 
+      print_dynamic_table()
   }
 }
 ```
@@ -1313,22 +1031,7 @@ if (file.exists(file)) {
 **Tableau :**
 
 ```{r}
-T4 %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+T4 |> print_dynamic_table()
 ```
 
 **Pose du secret :**
@@ -1445,22 +1148,8 @@ bind_rows(
   anti_join(T4_mask, T4_mask_tauargus, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
     mutate(source = "tauargus-engine")
 ) |>
-  arrange(ACTIVITY, NUTS, SIZE, source) %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-      initComplete = htmlwidgets::JS(
-        "function(settings, json) {",
-        "$('body').css({'font-family': 'Calibri'});",
-        "}"
-      ),
-      dom = 'tp'
-    )
-  )
+  arrange(ACTIVITY, NUTS, SIZE, source) |> 
+  print_dynamic_table()
 }
 ```
 
@@ -1487,22 +1176,8 @@ if (file.exists(file)) {
     anti_join(T4_mask, T4_mask_tauargus_engine_windows, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
       mutate(source = "tauargus-engine-linux")
   ) |>
-    arrange(ACTIVITY, NUTS, SIZE, source) %>%
-    DT::datatable(
-      class = 'cell-border stripe',
-      rownames = FALSE,
-      filter = "top",
-      options = list(
-        pageLength = 15,
-        lengthMenu = c(15, 20, 50, 100),
-        initComplete = htmlwidgets::JS(
-          "function(settings, json) {",
-          "$('body').css({'font-family': 'Calibri'});",
-          "}"
-        ),
-        dom = 'tp'
-      )
-    )
+    arrange(ACTIVITY, NUTS, SIZE, source) |>
+    print_dynamic_table()
   }
 }
 ```
@@ -1582,22 +1257,8 @@ if (platform != "") {
 
   T4_insuffisantes %>%
     select(ACTIVITY, NUTS, SIZE, VALUE, lpl, upl,
-           min_rea, max_rea, ecart_bas, ecart_haut) %>%
-    DT::datatable(
-      class = 'cell-border stripe',
-      rownames = FALSE,
-      filter = "top",
-      options = list(
-        pageLength = 15,
-        lengthMenu = c(15, 20, 50, 100),
-        initComplete = htmlwidgets::JS(
-          "function(settings, json) {",
-          "$('body').css({'font-family': 'Calibri'});",
-          "}"
-        ),
-        dom = 'tp'
-      )
-    )
+           min_rea, max_rea, ecart_bas, ecart_haut) |> 
+    print_dynamic_table()
 }
 ```
 
@@ -1820,83 +1481,23 @@ if (file.exists(file)) {
 data(activity_corr_table)
 data(nuts23_fr_corr_table)
 
-turnover_act_size %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+turnover_act_size |> print_dynamic_table()
 ```
 
 ### turnover_act_cj
 
 ```{r}
-turnover_act_cj %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+turnover_act_cj |> print_dynamic_table()
 ```
 
 ### turnover_nuts_size
 ```{r}
-turnover_nuts_size %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+turnover_nuts_size |> print_dynamic_table()
 ```
 
 ### turnover_nuts_cj
 ```{r}
-turnover_nuts_cj %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-                   initComplete = htmlwidgets::JS(
-                     "function(settings, json) {",
-                     "$('body').css({'font-family': 'Calibri'});",
-                     "}"
-                   ),
-              dom = 'tp'
-    )
-  )
+turnover_nuts_cj |> print_dynamic_table()
 ```
 :::
 
@@ -2081,22 +1682,7 @@ niveau A21 de la NAF.
 ### turnover_act_size
 ```{r}
 
-turnover_act_size %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-      initComplete = htmlwidgets::JS(
-        "function(settings, json) {",
-        "$('body').css({'font-family': 'Calibri'});",
-        "}"
-      ),
-      dom = 'tp'
-    )
-  )
+turnover_act_size |> print_dynamic_table()
 ```
 
 ### turnover_act_size_D_TO_M
@@ -2120,43 +1706,13 @@ turnover_act_size_D_TO_M <- turnover_act_size %>%
       mutate(ACTIVITY = "D_TO_M")
   ) 
 
-turnover_act_size_D_TO_M %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-      initComplete = htmlwidgets::JS(
-        "function(settings, json) {",
-        "$('body').css({'font-family': 'Calibri'});",
-        "}"
-      ),
-      dom = 'tp'
-    )
-  )
+turnover_act_size_D_TO_M |> print_dynamic_table()
 ```
 
 ### turnover_act_cj
 
 ```{r}
-turnover_act_cj %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-      initComplete = htmlwidgets::JS(
-        "function(settings, json) {",
-        "$('body').css({'font-family': 'Calibri'});",
-        "}"
-      ),
-      dom = 'tp'
-    )
-  )
+turnover_act_cj |> print_dynamic_table()
 ```
 
 ### turnover_act_cj_D_TO_M
@@ -2176,22 +1732,7 @@ turnover_act_cj_D_TO_M <- turnover_act_cj %>%
       mutate(ACTIVITY = "D_TO_M")
   ) 
 
-turnover_act_cj_D_TO_M %>%
-  DT::datatable(
-    class = 'cell-border stripe',
-    rownames = FALSE,
-    filter = "top",
-    options = list(
-      pageLength = 15,
-      lengthMenu = c(15, 20, 50, 100),
-      initComplete = htmlwidgets::JS(
-        "function(settings, json) {",
-        "$('body').css({'font-family': 'Calibri'});",
-        "}"
-      ),
-      dom = 'tp'
-    )
-  )
+turnover_act_cj_D_TO_M |> print_dynamic_table()
 ```
 
 :::
