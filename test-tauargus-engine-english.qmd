@@ -247,23 +247,37 @@ load(file="data/data_pour_exo2.RData")
 ```{r, child="QMD/p3ex1_en.Rmd"}
 ```
 
+::: {.callout-important title="Different masks"}
+For this table, `tauargus-engine` produces more more secondary suppression.
+:::
+
+
 ### Example 2 - p3ex2
 
 ```{r, child="QMD/p3ex2_en.Rmd"}
 ```
 
+::: {.callout-important title="Different masks"}
+For this table, `tauargus` produces slightly more secondary suppression.
+:::
 
 ### Example 3 - p3ex3
 
 ```{r, child="QMD/p3ex3_en.Rmd"}
 ```
 
+::: {.callout-important title="Different masks"}
+For this table, `tauargus` produces slightly more secondary suppression.
+:::
 
 ### Example 4 - p3ex4 (bonus)
 
 ```{r, child="QMD/p3ex4_en.Rmd"}
 ```
 
+::: {.callout-important title="Different masks"}
+For this table, `tauargus` produces slightly more secondary suppression.
+:::
 
 ## Protecting hierarchical tables (Part 5 of the national training)
 
@@ -281,11 +295,15 @@ load(file="data/data_pour_exo4.RData")
 ```{r, child="QMD/p5ex2_en.Rmd"}
 ```
 
+::: {.callout-important title="Different masks"}
+For this table, `tauargus` produces slightly more secondary suppression.
+:::
 
 ### Example 3 - p5ex3
 
+::: {.callout-important title="Different masks"}
 With `tauargus`, the secret flagging does not complete with the OPTIMAL suppression method (execution time too long). Not tested for `tauargus-engine`.
-
+:::
 
 ## Protecting related tables (Part 6 of the national training)
 
