@@ -158,7 +158,7 @@ For this table, `tauargus-engine` produces slightly more secondary suppression.
 For this table, `tauargus-engine` produces slightly more secondary suppression.
 :::
 
-# Protecting hierarchical tables (Part 5 of the national training)
+## Protecting hierarchical tables (Part 5 of the national training)
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
 load(file="data/data_pour_exo4.RData")
@@ -198,7 +198,7 @@ on the same type of cells (detailed in
 For this table, `tauargus` produces slightly more secondary suppression.
 :::
 
-# Protecting related tables (Part 6 of the national training)
+## Protecting related tables (Part 6 of the national training)
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
 load(file="data/data_pour_exo5.RData")
@@ -265,7 +265,7 @@ load(file="data/data_pour_exo2.RData")
 ```
 
 
-# Protecting hierarchical tables (Part 5 of the national training)
+## Protecting hierarchical tables (Part 5 of the national training)
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
 load(file="data/data_pour_exo4.RData")
@@ -287,7 +287,7 @@ load(file="data/data_pour_exo4.RData")
 With `tauargus`, the secret flagging does not complete with the OPTIMAL suppression method (execution time too long). Not tested for `tauargus-engine`.
 
 
-# Protecting related tables (Part 6 of the national training)
+## Protecting related tables (Part 6 of the national training)
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
 load(file="data/data_pour_exo5.RData")

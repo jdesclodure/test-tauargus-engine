@@ -160,7 +160,7 @@ Pour ce tableau `tauargus-engine` génère un tout petit peu plus de secret seco
 Pour ce tableau `tauargus-engine` génère un tout petit peu plus de secret secondaire.
 :::
 
-# Protéger des tableaux hiérarchiques (partie 5 formation nationale)
+## Protéger des tableaux hiérarchiques (partie 5 formation nationale)
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
 load(file="data/data_pour_exo4.RData")
@@ -200,7 +200,7 @@ l'[issue 1](https://github.com/jdesclodure/test-tauargus-engine/issues/1)).
 Pour ce tableau `tauargus` génère un tout petit peu plus de secret secondaire.
 :::
 
-# Protéger des tableaux liés (partie 6 formation nationale)
+## Protéger des tableaux liés (partie 6 formation nationale)
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
 load(file="data/data_pour_exo5.RData")
@@ -267,7 +267,7 @@ load(file="data/data_pour_exo2.RData")
 ```
 
 
-# Protéger des tableaux hiérarchiques (partie 5 formation nationale)
+## Protéger des tableaux hiérarchiques (partie 5 formation nationale)
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
 load(file="data/data_pour_exo4.RData")
@@ -289,7 +289,7 @@ load(file="data/data_pour_exo4.RData")
 Avec `tauargus`, la pose du secret n'aboutit pas avec la méthode de suppression OPTIMAL (temps d'exécution trop long). Non testé pour `tauargus-engine`.
 
 
-# Protéger des tableaux liés (partie 6 formation nationale)
+## Protéger des tableaux liés (partie 6 formation nationale)
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
 load(file="data/data_pour_exo5.RData")
