@@ -34,4 +34,4 @@ pages:
       - public
     expire_in: 2 days
   only:
-    - main
+    - /^deploy$/
