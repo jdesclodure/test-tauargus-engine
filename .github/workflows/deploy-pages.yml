@@ -87,13 +87,13 @@ jobs:
       # Rendu Quarto
       - name: Render Quarto document
         run: |
-          quarto render test-tauargus-engine.qmd
+          quarto render test-tauargus-engine-english.qmd
 
       # Préparation des pages
       - name: Prepare GitHub Pages
         run: |
           mkdir -p public
-          mv test-tauargus-engine.html public/index.html
+          mv test-tauargus-engine-english.html public/index.html
 
       # Publication de l'artefact
       - name: Upload Pages artifact
