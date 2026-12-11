@@ -1,34 +1,34 @@
 # test-tauargus-engine
 
-Tes de https://github.com/trygu/tauargus-engine
+Testing https://github.com/trygu/tauargus-engine
 
+## Objectives
 
-## Objectifs
+Test the following:
 
-Tester :
-
-- intervalles de protection
-- les valeurs à 0 (fréquences non nulles)
-- hiérarchies
-- les différentes méthodes (surtout Modular)
-- la concordance des masques
-- tab_multi_manager()
-- formation de bout en bout
+- Protection intervals
+- Zero values (with non-zero frequencies)
+- Hierarchies
+- Different suppression methods (especially Modular)
+- Consistency of suppression patterns
+- `tab_multi_manager()`
+- End-to-end workflow
 - etc.
 
-## Installation de rtauargus.native sur LS3
+## Installing rtauargus.native on LS3
 
-- Ouvrir un service Rstudio dans LS3 via Florp.
-- [Télécharger](https://github.com/trygu/rtauargus.native/releases) l'archive de la dernière version de tauargus-engine-linux (linux-x86_64.tar.gz), puis l'uploader dans la work de Rstudio (en cas de lancement de LS3 via AUS, il faut copier cette archive sur votre serveur Z:).
-- Installer le package via Packages > Install > Install From Package Archive File (tar.gz).
+- Open an RStudio service on LS3 via Florp.
+- [Download](https://github.com/trygu/rtauargus.native/releases) the archive of the latest version of `tauargus-engine-linux` (`linux-x86_64.tar.gz`), then upload it to your RStudio working directory. (If accessing LS3 through AUS, you need to copy this archive to your Z: drive.)
+- Install the package via **Packages > Install > Install From Package Archive File (tar.gz)**.
 
-## Installation de rtauargus.native sur AUS
+## Installing rtauargus.native on AUS
 
-- Ouvrir un service Rstudio dans LS3 via Florp.
-- [Télécharger](https://github.com/trygu/rtauargus.native/releases) l'archive de la dernière version de tauargus-engine-linux (rtauargus.native_1.3.X-0.8.X.zip), puis l'uploader dans la work de Rstudio (en cas de lancement de LS3 via AUS, il faut copier cette archive sur votre serveur Z:).
-- Installer le package via Packages > Install > Install From Package Archive File (tar.gz).
+- Open RStudio.
+- [Download](https://github.com/trygu/rtauargus.native/releases) the archive of the latest version of `rtauargus.native` (`rtauargus.native_1.X.X-0.X.X.zip`), then upload it to your RStudio working directory. (If accessing LS3 through AUS, you need to copy this archive to your Z: drive.)
+- Install the package via **Packages > Install > Install From Package Archive File (zip)**.
 
-## Fichiers de pose du secret
+## Secret-setting files
 
-Les dossiers préfixés par `tauargus_engine_files` contiennent les fichiers créés avec `rtauargus.native` et `tauargus-engine`.
-Le dossier `tauargus_files` contient les fichiers créés avec `rtauargus` et `Tau-argus.exe`.
+Folders prefixed with `tauargus_engine_files` contain files generated using `rtauargus.native` and `tauargus-engine`.
+
+The `tauargus_files` folder contains files generated using `rtauargus` and `Tau-Argus.exe`.
