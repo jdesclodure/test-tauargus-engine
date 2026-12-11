@@ -1,4 +1,4 @@
-Start time: 2026-12-11  10:57:14
+Start time: 2026-12-11  11:55:27
 -----------------------------------------
 Function called to protect the tables: tab_rtauargus2
 Interval Protection Level for primary secret cells: 10
@@ -123,5 +123,5 @@ Total Total Total FR433 4
 Total Total Total FR614 4
 Total Total Total FR815 4
 -----------------------------------------
-End time:  2026-12-11  10:57:17
+End time:  2026-12-11  11:55:31
 -----------------------------------------

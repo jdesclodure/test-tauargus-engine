@@ -1,0 +1,126 @@
+**Tableau :**
+
+```{r}
+T1 |> print_dynamic_table()
+```
+
+**Pose du secret :**
+
+```{r, warning=FALSE}
+T1_detect <- T1 %>% 
+  mutate(
+      is_secret_freq = FREQ > 0 & FREQ < 3
+    ) %>% 
+  mutate(
+    is_secret_prim = is_secret_freq
+  )
+
+T1_mask <- tab_rtauargus(
+  T1_detect,
+  dir_name = paste0(folder, "/p3ex2"),
+  files_name = "T1",
+  explanatory_vars = c("ACT","SIZE"),
+  secret_var = "is_secret_prim", # on peut aussi mettre directement is_secret_freq
+  value = "VALUE",
+  freq = "FREQ",
+  suppress = suppress_method,
+  totcode = c(ACT="Ensemble", SIZE="Ensemble"),
+  verbose = FALSE
+) %>% 
+  mutate(
+    statut_final = case_when(
+      is_secret_freq ~ "A",
+      TRUE ~ Status,
+    )
+  )
+
+write.csv(T1_mask, paste0(folder, "/p3ex2/T1_mask.csv"), row.names = FALSE)
+
+T1_mask |> print_dynamic_table()
+```
+
+**Résumé de la pose du secret :**
+
+```{r}
+T1_mask  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+
+```
+
+**Résumé de la pose du secret (tauargus) :**
+
+```{r}
+T1_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p3ex2/T1_mask.csv"))
+
+T1_mask_tauargus  %>% 
+  group_by(statut_final) %>% 
+  summarise(
+    n_cell = n(),
+    val_cell = sum(VALUE)
+  ) %>%
+  mutate(
+    pc_n_cell = n_cell/sum(n_cell)*100,
+    pc_val_cell = val_cell/sum(val_cell)*100
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Concordance des marques entre tauargus-engine et tauargus**
+
+```{r}
+if (isTRUE(all.equal(T1_mask_tauargus, T1_mask))) {
+  cat("Résultats totalement identiques.")
+} else {
+  cat("Résultats différents.\nVoici les observations différentes :\n")
+  
+  bind_rows(
+    anti_join(T1_mask_tauargus, T1_mask, by = join_by(ACT, SIZE, Status)) |>
+      mutate(source = "tauargus"),
+    anti_join(T1_mask, T1_mask_tauargus, by = join_by(ACT, SIZE, Status)) |>
+      mutate(source = "tauargus-engine")
+  ) |>
+    arrange(ACT, SIZE, source) |> 
+    print_dynamic_table()
+}
+```
+
+**Concordance des marques entre tauargus-engine-windows et tauargus-engine-linux**
+
+```{r}
+file <- paste0(method_folder,"/tauargus_engine_files_windows/p3ex2/T1_mask.csv")
+
+if (file.exists(file)) {
+  T1_mask_tauargus_engine_windows <- read.csv(file)
+  if (isTRUE(all.equal(T1_mask_tauargus_engine_windows, T1_mask))) {
+    cat("Résultats totalement identiques.")
+  } else {
+    cat("Résultats différents.\nVoici les observations différentes :\n")
+    
+    bind_rows(
+      anti_join(T1_mask_tauargus_engine_windows, T1_mask, by = join_by(ACT, SIZE, Status)) |>
+        mutate(source = "tauargus-engine-windows"),
+      anti_join(T1_mask, T1_mask_tauargus_engine_windows, by = join_by(ACT, SIZE, Status)) |>
+        mutate(source = "tauargus-engine-linux")
+    ) |>
+      arrange(ACT, SIZE, source) |> 
+      print_dynamic_table()
+  }
+}
+```

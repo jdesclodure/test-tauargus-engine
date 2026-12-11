@@ -1,0 +1,257 @@
+Imaginons que nous souhaitons diffuser le CA des entreprises ventilé 
+par secteur d'activité et taille d'entreprises, d'une part, et par secteur 
+d'activité et par catégorie juridique d'autre part.
+
+Supposons que notre interlocuteur souhaite disposer d'un sous-total supplémentaire 
+qu'on appellera `D_TO_M` et qui correspond à l'agrégation des codes `D` à `M` du 
+niveau A21 de la NAF.
+
+**Tableaux :**
+  
+::: panel-tabset
+
+### turnover_act_size
+```{r}
+
+turnover_act_size |> print_dynamic_table()
+```
+
+### turnover_act_size_D_TO_M
+
+```{r}
+dm <- LETTERS[4:13]
+dm_A88 <- activity_corr_table %>% filter(A21 %in% dm) %>% pull(A88)
+
+
+turnover_act_size_D_TO_M <- turnover_act_size %>%
+  filter(
+    ACTIVITY %in% c(dm, dm_A88)
+  ) %>%
+  bind_rows(
+    turnover_act_size %>%
+      filter(
+        ACTIVITY %in% dm
+      ) %>%
+      group_by(SIZE) %>%
+      summarise(N_OBS = sum(N_OBS), TOT = sum(TOT), MAX = max(MAX)) %>%
+      mutate(ACTIVITY = "D_TO_M")
+  ) 
+
+turnover_act_size_D_TO_M |> print_dynamic_table()
+```
+
+### turnover_act_cj
+
+```{r}
+turnover_act_cj |> print_dynamic_table()
+```
+
+### turnover_act_cj_D_TO_M
+
+```{r}
+turnover_act_cj_D_TO_M <- turnover_act_cj %>%
+  filter(
+    ACTIVITY %in% c(dm, dm_A88)
+  ) %>%
+  bind_rows(
+    turnover_act_cj %>%
+      filter(
+        ACTIVITY %in% dm
+      ) %>%
+      group_by(CJ) %>%
+      summarise(N_OBS = sum(N_OBS), TOT = sum(TOT), MAX = max(MAX)) %>%
+      mutate(ACTIVITY = "D_TO_M")
+  ) 
+
+turnover_act_cj_D_TO_M |> print_dynamic_table()
+```
+
+:::
+  
+**Pose du secret :**
+  
+```{r}
+liste_tabs_bonus <- list(
+  act_size = turnover_act_size,
+  act_size_dm = turnover_act_size_D_TO_M,
+  act_cj = turnover_act_cj,
+  act_cj_dm = turnover_act_cj_D_TO_M
+)
+
+liste_vars_bonus <- purrr::map(
+  liste_tabs_bonus,
+  function(tab) colnames(tab)[1:2]
+)
+
+hrc_act_file <- activity_corr_table %>% write_hrc2(file_name = paste0(folder, "/p6ex3","/activity.hrc"))
+
+hrc_act_dm_file <- activity_corr_table %>% 
+  filter(A88 %in% dm_A88) %>% 
+  select(-A10) %>% 
+  write_hrc2(file_name = paste0(folder, "/p6ex3","/activity_DTM.hrc"))
+
+liste_tabs_bonus <- liste_tabs_bonus %>% 
+  purrr::map(
+    function(df){
+      df %>%
+        mutate(
+          is_secret_freq = N_OBS > 0 & N_OBS < 3,
+          is_secret_dom = (MAX != 0) & (MAX > TOT*0.85),
+          is_secret_prim = is_secret_freq | is_secret_dom
+        )
+    }
+  )
+
+liste_vars_bonus <- liste_tabs_bonus %>% purrr::map(function(tab) colnames(tab)[1:2])
+
+liste_4tabs <- liste_4tabs %>%
+  purrr::map(
+    function(df){
+      df %>%
+        mutate(
+          is_secret_freq = N_OBS > 0 & N_OBS < 3,
+          is_secret_dom = (MAX != 0) & (MAX > TOT*0.85),
+          is_secret_prim = is_secret_freq | is_secret_dom
+        )
+    }
+  )
+
+T2_mask <- tryCatch(
+  {
+    tab_multi_manager(
+      list_tables = liste_tabs_bonus,
+      list_explanatory_vars = liste_vars_bonus,
+      hrc = c(ACTIVITY = hrc_act_file), # hiérarchie principale d'activité
+      alt_hrc = list( #hiérarchie alternatives dans les deux tableaux supp
+        act_size_dm = c(ACTIVITY = hrc_act_dm_file),
+        act_cj_dm = c(ACTIVITY = hrc_act_dm_file)
+      ),
+      dir_name = paste0(folder, "/p6ex3/"),
+      value = "TOT",
+      freq = "N_OBS",
+      secret_var = "is_secret_prim",
+      totcode =  "Total", # totcode valable pour toutes les variables dans tous les tableaux
+      alt_totcode = list(# totcode alternatif pour l'activité dans les deux tableaux supp
+        act_size_dm = c(ACTIVITY = "D_TO_M"),
+        act_cj_dm = c(ACTIVITY = "D_TO_M")
+      ),
+      suppress = suppress_method
+    ) %>% 
+      purrr::map(
+        function(tab){
+          tab %>% 
+            rename_with(~"is_secret_final", last_col()) %>% 
+            mutate(
+              statut_final = case_when(
+                is_secret_freq ~ "A",
+                is_secret_dom ~ "B",
+                is_secret_final ~"D",
+                TRUE ~ "V"
+              )
+            )
+        }
+      )
+  },
+  error = function(e) {
+    message("Erreur lors de l'exécution de T2_mask : ", conditionMessage(e))
+    NULL
+  }
+)
+
+if (!is.null(T2_mask)) {
+  saveRDS(T2_mask, paste0(folder, "/p6ex3/T2_mask.rds"))
+}
+
+```
+
+
+
+
+**Résumé de la pose du secret :**
+  
+```{r}
+T2_mask  %>% 
+  purrr::imap_dfr(
+    function(tab, nom){
+      tab %>% 
+        group_by(statut_final) %>% 
+        summarise(
+          n_cell = n(),
+          freq_cell = sum(N_OBS),
+          val_cell = sum(TOT)
+        ) %>% 
+        mutate(
+          across(
+            all_of(ends_with("_cell")),
+            ~./sum(.)*100,
+            .names = "{.col}_pc"
+          )
+        ) %>% 
+        mutate(table = nom) %>%
+        relocate(table)
+    }
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Résumé de la pose du secret (tauargus) :**
+
+```{r}
+T2_mask_tauargus <- readRDS(paste0(method_folder,"/tauargus_files/p6ex3/T2_mask.rds"))
+
+T2_mask_tauargus  %>% 
+  purrr::imap_dfr(
+    function(tab, nom){
+      tab %>% 
+        group_by(statut_final) %>% 
+        summarise(
+          n_cell = n(),
+          freq_cell = sum(N_OBS),
+          val_cell = sum(TOT)
+        ) %>% 
+        mutate(
+          across(
+            all_of(ends_with("_cell")),
+            ~./sum(.)*100,
+            .names = "{.col}_pc"
+          )
+        ) %>% 
+        mutate(table = nom) %>%
+        relocate(table)
+    }
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Concordance des marques entre tauargus-engine et tauargus**
+  
+```{r}
+if (setequal(T2_mask, T2_mask_tauargus)) {
+  cat("Résultats totalement identiques.")
+} else {
+  cat("Résultats différents.")
+}
+```
+
+
+**Concordance des marques entre tauargus-engine-windows et tauargus-engine-linux**
+```{r}
+file <- paste0(method_folder,"/tauargus_engine_files_windows/p6ex3/T2_mask.rds")
+
+if (file.exists(file)) {
+  T2_mask_tauargus_engine_windows <- readRDS(file)
+  if (setequal(T2_mask, T2_mask_tauargus_engine_windows)) {
+    cat("Résultats totalement identiques.")
+  } else {
+    cat("Résultats différents.")
+  }
+}
+```

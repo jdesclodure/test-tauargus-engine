@@ -1,0 +1,186 @@
+**Tableaux :**
+
+`T0_1`: le sexe de son/sa dirigeant(e) et la région d'implantation
+
+
+```{r}
+T0_1 %>% 
+  select(-VALUE) %>%
+  tidyr::pivot_wider(names_from = SEXE, values_from = FREQ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+`T0_2`: le sexe de son/sa dirigeant(e) et le caractère polluant ou nom de l'activité de l'entreprise
+
+
+```{r}
+T0_2 %>% 
+  select(-VALUE) %>%
+  tidyr::pivot_wider(names_from = POLL, values_from = FREQ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+`T0_3`: le caractère polluant ou nom de l'activité de l'entreprise et la région d'implantation
+
+```{r}
+T0_3 %>%
+  select(-VALUE) %>%
+  tidyr::pivot_wider(names_from = POLL, values_from = FREQ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+
+**Pose du secret :**
+
+```{r}
+
+liste_tabs_exemple <- list(
+  sex_reg = T0_1,
+  sex_pol = T0_2, 
+  pol_reg = T0_3
+)
+
+liste_vars_exemple <- list(
+  sex_reg = c("SEXE","REGION"),
+  sex_pol = c("SEXE","POLL"),
+  pol_reg = c("POLL","REGION")
+)
+
+liste_vars_exemple <- purrr::map(
+  liste_tabs_exemple,
+  function(tab) names(tab)[1:2]
+)
+
+liste_tabs_exemple <- purrr::map(
+  liste_tabs_exemple,
+  function(tab){
+    tab %>% 
+      mutate(
+        is_secret_freq = FREQ > 0 & FREQ < 11
+      )
+  }
+)
+
+T0_mask <- tryCatch(
+  {
+    tab_multi_manager(
+      list_tables = liste_tabs_exemple,
+      list_explanatory_vars = liste_vars_exemple,
+      dir_name = paste0(folder, "/p6ex1/"),
+      totcode = "TOT",
+      value = "VALUE",
+      freq = "FREQ",
+      secret_var = "is_secret_freq",
+      suppress = suppress_method
+    ) %>% 
+    purrr::map(
+      function(tab){
+        tab %>% 
+          rename_with(~"is_secret_final", last_col()) %>% 
+          mutate(
+            statut_final = case_when(
+              is_secret_freq ~ "A",
+              is_secret_final ~ "D",
+              TRUE ~ "V"
+            )
+          )
+      }
+    )
+  },
+  error = function(e) {
+    message("Erreur lors de l'exécution de T0_mask : ", conditionMessage(e))
+    NULL
+  }
+)
+
+if (!is.null(T0_mask)) {
+  saveRDS(T0_mask, paste0(folder, "/p6ex1/T0_mask.rds"))
+}
+
+```
+
+
+
+
+**Résumé de la pose du secret :**
+
+```{r}
+T0_mask %>% 
+  purrr::imap_dfr(
+    function(tab, nom){
+      tab %>% 
+        count(statut_final) %>% 
+        mutate(
+          part = n/sum(n)*100,
+          table = nom
+        ) %>% 
+        relocate(table)
+    }
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Résumé de la pose du secret (tauargus) :**
+
+```{r}
+T0_mask_tauargus <- readRDS(paste0(method_folder,"/tauargus_files/p6ex1/T0_mask.rds"))
+
+T0_mask_tauargus %>% 
+  purrr::imap_dfr(
+    function(tab, nom){
+      tab %>% 
+        count(statut_final) %>% 
+        mutate(
+          part = n/sum(n)*100,
+          table = nom
+        ) %>% 
+        relocate(table)
+    }
+  ) |> 
+  flextable::flextable() |> 
+  flextable::theme_zebra() |>
+  flextable::autofit() |>
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+```
+
+**Concordance des marques entre tauargus-engine et tauargus**
+
+```{r}
+if (setequal(T0_mask, T0_mask_tauargus)) {
+  cat("Résultats totalement identiques.")
+} else {
+  cat("Résultats différents.\nVoici les observations différentes :\n")
+}
+```
+
+**Concordance des marques entre tauargus-engine-windows et tauargus-engine-linux**
+  
+```{r}
+file <- paste0(method_folder,"/tauargus_engine_files_windows/p6ex1/T0_mask.rds")
+
+if (file.exists(file)) {
+  T0_mask_tauargus_engine_windows <- readRDS(file)
+  if (setequal(T0_mask, T0_mask_tauargus_engine_windows)) {
+    cat("Résultats totalement identiques.")
+  } else {
+    cat("Résultats différents.")
+  }
+}
+```
