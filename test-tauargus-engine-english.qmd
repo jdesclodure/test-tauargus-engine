@@ -301,9 +301,8 @@ For this table, `tauargus` produces slightly more secondary suppression.
 
 ### Example 3 - p5ex3
 
-::: {.callout-important title="Different masks"}
-With `tauargus`, the secret flagging does not complete with the OPTIMAL suppression method (execution time too long). Not tested for `tauargus-engine`.
-:::
+```{r, child="QMD/p5ex3_en.Rmd"}
+```
 
 ## Protecting related tables (Part 6 of the national training)
 

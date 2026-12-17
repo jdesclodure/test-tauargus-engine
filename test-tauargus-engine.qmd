@@ -302,9 +302,8 @@ Pour ce tableau `tauargus` génère un tout petit peu plus de secret secondaire.
 
 ### Exemple 3 - p5ex3
 
-::: {.callout-important title="Masques différents"}
-Avec `tauargus`, la pose du secret n'aboutit pas avec la méthode de suppression OPTIMAL (temps d'exécution trop long). Non testé pour `tauargus-engine`.
-:::
+```{r, child="QMD/p5ex3.Rmd"}
+```
 
 ## Protéger des tableaux liés (partie 6 formation nationale)
 
