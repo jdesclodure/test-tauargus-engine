@@ -186,7 +186,7 @@ HiGHS, sans programme externe. Côté `Tau-Argus.exe`, la vérification
 # précédente (le solveur MOD est déterministe).
 # L'audit n'est disponible qu'avec tauargus-engine ; côté Tau-Argus.exe
 # il faudrait le programme externe intervalle.exe.
-if (platform != "" & suppress_method=="MOD") {
+if (platform != "" & !is.null(T4_mask)) {
   batch_file <- file.path(folder, "p5ex3", "T4.arb")
   audit_file <- file.path(folder, "p5ex3", "T4_audit.csv")
   lines <- readLines(batch_file)
@@ -202,7 +202,7 @@ if (platform != "" & suppress_method=="MOD") {
 # Synthèse de l'audit : une cellule primaire est mal protégée lorsque
 # l'intervalle réalisé ne couvre pas la protection exigée (ici 10%
 # de la valeur de part et d'autre).
-if (platform != "" & suppress_method=="MOD") {
+if (platform != "" & !is.null(T4_mask)) {
   T4_audit <- read.csv(audit_file, header = FALSE, sep = ";",
     col.names = c("ACTIVITY", "NUTS", "SIZE", "VALUE", "FREQ", "cout",
                   "Status", "lpl", "upl", "min_rea", "max_rea",
@@ -232,7 +232,7 @@ if (platform != "" & suppress_method=="MOD") {
 
 ```{r}
 # Cellules primaires dont l'intervalle réalisé est insuffisant
-if (platform != "" & suppress_method=="MOD") {
+if (platform != "" & !is.null(T4_mask)) {
   cat("Cellules primaires mal protégées :",
       nrow(T4_insuffisantes), "sur",
       sum(T4_audit$Status == "U"), "\n")

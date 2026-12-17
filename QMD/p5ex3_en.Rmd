@@ -65,26 +65,31 @@ if (!is.null(T4_mask)) {
 **Secret flagging summary:**
 
 ```{r}
-T4_mask  %>% 
-  group_by(statut_final) %>% 
-  summarise(
-    n_cell = n(),
-    val_cell = sum(VALUE)
-  ) %>%
-  mutate(
-    pc_n_cell = n_cell/sum(n_cell)*100,
-    pc_val_cell = val_cell/sum(val_cell)*100
-  ) |> 
-  flextable::flextable() |> 
-  flextable::theme_zebra() |>
-  flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
+if (!is.null(T4_mask)) {
+  T4_mask  %>% 
+    group_by(statut_final) %>% 
+    summarise(
+      n_cell = n(),
+      val_cell = sum(VALUE)
+    ) %>%
+    mutate(
+      pc_n_cell = n_cell/sum(n_cell)*100,
+      pc_val_cell = val_cell/sum(val_cell)*100
+    ) |> 
+    flextable::flextable() |> 
+    flextable::theme_zebra() |>
+    flextable::autofit() |>
+    flextable::align(align= 'center', part = 'header')
+}
 ```
 
 **Secret flagging summary (tauargus):**
 
 ```{r}
-T4_mask_tauargus <- read.csv(paste0(method_folder,"/tauargus_files/p5ex3/T4_mask.csv"))
+file <- paste0(method_folder,"/tauargus_files/p5ex3/T4_mask.csv")
+
+if (file.exists(file))  {
+  T4_mask_tauargus <- read.csv(file)
 
 T4_mask_tauargus  %>% 
   group_by(statut_final) %>% 
@@ -99,25 +104,29 @@ T4_mask_tauargus  %>%
   flextable::flextable() |> 
   flextable::theme_zebra() |>
   flextable::autofit() |>
-  flextable::align(align= 'center', part = 'header')
+  flextable::align(align= 'center', part = 'header') |>
+  flextable::colformat_num(big.mark = " ", decimal.mark = ",")
+}
 ```
 
 **Mask agreement between tauargus-engine and tauargus**
 
 ```{r}
-if (isTRUE(all.equal(T4_mask_tauargus, T4_mask))) {
-cat("Results are completely identical.")
-} else {
-cat("Results differ.\nHere are the differing observations:\n")
-
-bind_rows(
-  anti_join(T4_mask_tauargus, T4_mask, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
-    mutate(source = "tauargus"),
-  anti_join(T4_mask, T4_mask_tauargus, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
-    mutate(source = "tauargus-engine")
-) |>
-  arrange(ACTIVITY, NUTS, SIZE, source) |> 
-  print_dynamic_table()
+if (!is.null(T4_mask)) {
+  if (isTRUE(all.equal(T4_mask_tauargus, T4_mask))) {
+  cat("Results are completely identical.")
+  } else {
+  cat("Results differ.\nHere are the differing observations:\n")
+  
+  bind_rows(
+    anti_join(T4_mask_tauargus, T4_mask, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+      mutate(source = "tauargus"),
+    anti_join(T4_mask, T4_mask_tauargus, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+      mutate(source = "tauargus-engine")
+  ) |>
+    arrange(ACTIVITY, NUTS, SIZE, source) |> 
+    print_dynamic_table()
+  }
 }
 ```
 
@@ -125,23 +134,25 @@ bind_rows(
 **Mask agreement between tauargus-engine-windows and tauargus-engine-linux**
   
 ```{r}
-file <- paste0(method_folder,"/tauargus_engine_files_windows/p5ex3/T4_mask.csv")
-
-if (file.exists(file)) {
-  T4_mask_tauargus_engine_windows <- read.csv(file)
-  if (isTRUE(all.equal(T4_mask_tauargus_engine_windows, T4_mask))) {
-  cat("Results are completely identical.")
-  } else {
-  cat("Results differ.\nHere are the differing observations:\n")
+if (!is.null(T4_mask)) {
+  file <- paste0(method_folder,"/tauargus_engine_files_windows/p5ex3/T4_mask.csv")
   
-  bind_rows(
-    anti_join(T4_mask_tauargus_engine_windows, T4_mask, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
-      mutate(source = "tauargus-engine-windows"),
-    anti_join(T4_mask, T4_mask_tauargus_engine_windows, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
-      mutate(source = "tauargus-engine-linux")
-  ) |>
-    arrange(ACTIVITY, NUTS, SIZE, source)  |> 
-    print_dynamic_table()
+  if (file.exists(file)) {
+    T4_mask_tauargus_engine_windows <- read.csv(file)
+    if (isTRUE(all.equal(T4_mask_tauargus_engine_windows, T4_mask))) {
+    cat("Results are completely identical.")
+    } else {
+    cat("Results differ.\nHere are the differing observations:\n")
+    
+    bind_rows(
+      anti_join(T4_mask_tauargus_engine_windows, T4_mask, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+        mutate(source = "tauargus-engine-windows"),
+      anti_join(T4_mask, T4_mask_tauargus_engine_windows, by = join_by(ACTIVITY, NUTS, SIZE, Status)) |>
+        mutate(source = "tauargus-engine-linux")
+    ) |>
+      arrange(ACTIVITY, NUTS, SIZE, source)  |> 
+      print_dynamic_table()
+    }
   }
 }
 ```
@@ -168,7 +179,7 @@ requires `intervalle.exe`.
 # previous section (the MOD solver is deterministic).
 # The audit is only available with tauargus-engine; on the Tau-Argus.exe
 # side, the external program intervalle.exe would be required.
-if (platform != "") {
+if (platform != "" & !is.null(T4_mask)) {
   batch_file <- file.path(folder, "p5ex3", "T4.arb")
   audit_file <- file.path(folder, "p5ex3", "T4_audit.csv")
   lines <- readLines(batch_file)
@@ -184,7 +195,7 @@ if (platform != "") {
 # Summary of the audit: a primary cell is inadequately protected when
 # the realized interval does not cover the required protection (here 10%
 # of the value on either side).
-if (platform != "") {
+if (platform != "" & !is.null(T4_mask)) {
   T4_audit <- read.csv(audit_file, header = FALSE, sep = ";",
     col.names = c("ACTIVITY", "NUTS", "SIZE", "VALUE", "FREQ", "cost",
                   "Status", "lpl", "upl", "min_rea", "max_rea",
@@ -214,7 +225,7 @@ if (platform != "") {
 
 ```{r}
 # Primary cells whose realized interval is insufficient
-if (platform != "") {
+if (platform != "" & !is.null(T4_mask)) {
   cat("Inadequately protected primary cells:",
       nrow(T4_insufficient), "out of",
       sum(T4_audit$Status == "U"), "\n")
