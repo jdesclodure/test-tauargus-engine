@@ -16,3 +16,21 @@
 17-déc.-2026 12:45:59 : Table: ACTIVITY x NUTS x SIZE | VALUE has been written
                        Output file name: Z:\confidentialite\divers\test-tauargus-engine\OPTIMAL\tauargus_files\p5ex3\T4.csv
 17-déc.-2026 12:45:59 : End of TauArgus run
+18-déc.-2026 08:07:50 : Start of batch procedure; file: Z:\confidentialite\divers\test-tauargus-engine\OPTIMAL\tauargus_files\p5ex3\T4.arb
+18-déc.-2026 08:07:50 : <OPENTABLEDATA> "Z:\confidentialite\divers\test-tauargus-engine\OPTIMAL\tauargus_files\p5ex3\T4.tab"
+18-déc.-2026 08:07:50 : <OPENMETADATA> "Z:\confidentialite\divers\test-tauargus-engine\OPTIMAL\tauargus_files\p5ex3\T4.rda"
+18-déc.-2026 08:07:50 : <SPECIFYTABLE> "ACTIVITY""NUTS""SIZE"|"VALUE"||
+18-déc.-2026 08:07:50 : <SAFETYRULE> MAN(10)
+18-déc.-2026 08:07:50 : <READTABLE> 1
+18-déc.-2026 08:07:50 : Tables have been read
+18-déc.-2026 08:07:50 : <APRIORI> "Z:\confidentialite\divers\test-tauargus-engine\OPTIMAL\tauargus_files\p5ex3\T4.hst",1,",",0,0
+18-déc.-2026 08:07:50 : Apriory file: Z:\confidentialite\divers\test-tauargus-engine\OPTIMAL\tauargus_files\p5ex3\T4.hst has been applied
+                       to table: ACTIVITY x NUTS x SIZE | VALUE
+18-déc.-2026 08:07:50 : Apriori file Z:\confidentialite\divers\test-tauargus-engine\OPTIMAL\tauargus_files\p5ex3\T4.hst has been read
+18-déc.-2026 08:07:50 : <SUPPRESS> OPT(1,1000)
+18-déc.-2026 10:36:10 : End of Optimal protection. Time used 8899 seconds
+                       Number of suppressions: 1430
+18-déc.-2026 10:36:10 : <WRITETABLE> (1,4,,"Z:\confidentialite\divers\test-tauargus-engine\OPTIMAL\tauargus_files\p5ex3\T4.csv")
+18-déc.-2026 10:36:10 : Table: ACTIVITY x NUTS x SIZE | VALUE has been written
+                       Output file name: Z:\confidentialite\divers\test-tauargus-engine\OPTIMAL\tauargus_files\p5ex3\T4.csv
+18-déc.-2026 10:36:10 : End of TauArgus run

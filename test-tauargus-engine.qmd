@@ -305,6 +305,10 @@ Pour ce tableau `tauargus` génère un tout petit peu plus de secret secondaire.
 ```{r, child="QMD/p5ex3.Rmd"}
 ```
 
+::: {.callout-important title="Temps d'exécution"}
+Le temps d'exécution de pose du secret sur cette table est assez long (2h30).
+:::
+
 ## Protéger des tableaux liés (partie 6 formation nationale)
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
